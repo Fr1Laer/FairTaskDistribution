@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../FairTask.WpfApp/FairTask.WpfApp.csproj" />
+  <Project Path="FairTask.Core.csproj" />
+</Solution>
