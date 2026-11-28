@@ -1,0 +1,10 @@
+namespace FairTask.Core.Models;
+
+public class ProjectTask
+{
+    public Guid Id { get; } = Guid.NewGuid();
+    public string Name { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public TaskDifficulty? Difficulty { get; set; }
+    public int EstimatedHours { get; set; }
+}
