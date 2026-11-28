@@ -1,0 +1,207 @@
+<Window x:Class="FairTask.WpfApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="clr-namespace:FairTask.Core.Models;assembly=FairTask.Core"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="FairTask" Width="1180" Height="730" MinWidth="940" MinHeight="600"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="CanResizeWithGrip">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="48" ResizeBorderThickness="8" CornerRadius="20" GlassFrameThickness="0"/>
+    </shell:WindowChrome.WindowChrome>
+    <Window.Resources>
+        <SolidColorBrush x:Key="WindowBrush" Color="#F6F6F8"/>
+        <SolidColorBrush x:Key="PanelBrush" Color="White"/>
+        <SolidColorBrush x:Key="SurfaceBrush" Color="#F1F1F4"/>
+        <SolidColorBrush x:Key="TextBrush" Color="#17171A"/>
+        <SolidColorBrush x:Key="MutedBrush" Color="#777780"/>
+        <SolidColorBrush x:Key="BorderBrush" Color="#E5E5EA"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#3278ED"/>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="13,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="InputStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Padding" Value="12,9"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="SelectableListBoxItem" TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0,0,0,7"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Grid>
+                            <Border x:Name="SelectionBorder" Background="{DynamicResource SurfaceBrush}" BorderBrush="Transparent" BorderThickness="1" CornerRadius="12"/>
+                            <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="SelectionBorder" Property="Background" Value="#263278ED"/>
+                                <Setter TargetName="SelectionBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border Background="{DynamicResource WindowBrush}" CornerRadius="20" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="48"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Background="Transparent" MouseLeftButtonDown="WindowDrag">
+                <StackPanel Orientation="Horizontal" Margin="20,0" VerticalAlignment="Center">
+                    <TextBlock Text="Fair Tasks" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,16,0" VerticalAlignment="Center">
+                    <Button Content="◐" ToolTip="Muuda teemat" Click="ToggleTheme" FontSize="16" Padding="10,5" Margin="0,0,7,0" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+                    <Button Content="—" ToolTip="Minimeeri aken" Click="MinimizeWindow" Padding="10,5" Margin="0,0,4,0" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+                    <Button Content="×" ToolTip="Sulge aken" Click="CloseWindow" FontSize="18" Padding="10,3" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+                </StackPanel>
+            </Grid>
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="270"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,1,0" CornerRadius="0,16,16,0" Margin="0,0,0,25">
+                    <Grid Margin="18,18,18,22">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="MINU RÜHMAD" Foreground="{DynamicResource MutedBrush}" FontSize="16" FontWeight="SemiBold"/>
+                        <Grid Grid.Row="1" Margin="0,12,0,13">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="42"/></Grid.ColumnDefinitions>
+                            <TextBox Style="{StaticResource InputStyle}" Text="{Binding NewGroupName, UpdateSourceTrigger=PropertyChanged}" ToolTip="Uue rühma nimi" FontSize="18"/>
+                            <Button Grid.Column="1" Command="{Binding AddGroupCommand}" Background="{StaticResource AccentBrush}" Foreground="White" Padding="0" Margin="7,0,0,0">
+                                <Grid Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Border Width="14" Height="2" Background="White" CornerRadius="1" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Border Width="2" Height="14" Background="White" CornerRadius="1" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Button>
+                        </Grid>
+                        <ListBox Grid.Row="2" ItemsSource="{Binding Groups}" SelectedItem="{Binding SelectedGroup}" ItemContainerStyle="{StaticResource SelectableListBoxItem}" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate DataType="{x:Type models:ProjectGroup}">
+                                    <Border Padding="12,11" Margin="0" CornerRadius="10" Background="Transparent">
+                                        <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" FontSize="16"/>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <Button Grid.Row="3" Content="Kustuta valitud rühm" Command="{Binding DeleteGroupCommand}" Foreground="#E14B4B" HorizontalAlignment="Left" FontSize="16"/>
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Column="1" Margin="34,25">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="{Binding CurrentGroupTitle}" Foreground="{DynamicResource TextBrush}" FontSize="28" FontWeight="SemiBold"/>
+                            <TextBlock Text="Halda meeskonda ja valmista ülesanded ette jagamiseks" Foreground="{DynamicResource MutedBrush}" Margin="0,6,0,0" FontSize="16" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="＋ Loo rühmaülesanne" Command="{Binding OpenTaskComposerCommand}" Background="{StaticResource AccentBrush}" Foreground="White" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="17,11" FontSize="16"/>
+                    </Grid>
+
+                    <Grid Grid.Row="1" Margin="0,30,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width=".88*"/><ColumnDefinition Width="1.12*"/></Grid.ColumnDefinitions>
+                        <Border Background="{DynamicResource PanelBrush}" CornerRadius="16" Padding="22" Margin="0,0,12,0">
+                            <Grid>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                <TextBlock Text="Osalejad" Foreground="{DynamicResource TextBrush}" FontSize="20" FontWeight="SemiBold"/>
+                                <Grid Grid.Row="1" Margin="0,17,0,14">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <TextBox Style="{StaticResource InputStyle}" Text="{Binding NewMemberName, UpdateSourceTrigger=PropertyChanged}" ToolTip="Osaleja nimi" FontSize="18"/>
+                                    <Button Grid.Column="1" Content="Lisa" Command="{Binding AddMemberCommand}" Background="{StaticResource AccentBrush}" Foreground="White" Margin="7,0,0,0" FontSize="16"/>
+                                </Grid>
+                                <ListBox Grid.Row="2" ItemsSource="{Binding SelectedGroup.Members}" SelectedItem="{Binding SelectedMember}" ItemContainerStyle="{StaticResource SelectableListBoxItem}" Background="Transparent" BorderThickness="0">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type models:GroupMember}">
+                                            <Border Background="Transparent" CornerRadius="10" Padding="12" Margin="0">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Ellipse Width="26" Height="26" Fill="#B8CCE9"/>
+                                                    <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" Margin="10,0,0,0" FontSize="16"/></StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <Button Grid.Row="3" Content="Kustuta valitud" Command="{Binding DeleteMemberCommand}" Foreground="#E14B4B" HorizontalAlignment="Left" FontSize="16"/>
+                            </Grid>
+                        </Border>
+
+                        <Border Grid.Column="1" Background="{DynamicResource PanelBrush}" CornerRadius="16" Padding="22" Margin="12,0,0,0">
+                            <Grid>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                                <TextBlock Text="Список задач" Foreground="{DynamicResource TextBrush}" FontSize="20" FontWeight="SemiBold"/>
+                                <ListBox Grid.Row="2" ItemsSource="{Binding SelectedGroup.Tasks}" Background="Transparent" BorderThickness="0">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type models:ProjectTask}">
+                                            <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="11" Padding="14" Margin="0,0,0,8">
+                                                <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                    <StackPanel><TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/><TextBlock Text="{Binding Description}" Foreground="{DynamicResource MutedBrush}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/></StackPanel>
+                                                    <StackPanel Grid.Column="1" HorizontalAlignment="Right"><TextBlock Text="{Binding Difficulty}" Foreground="{StaticResource AccentBrush}" FontSize="12" HorizontalAlignment="Right"/><TextBlock Text="{Binding EstimatedHours, StringFormat={}{0} ч}" Foreground="{DynamicResource MutedBrush}" FontSize="12" HorizontalAlignment="Right" Margin="0,4,0,0"/></StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Grid>
+
+                <Grid Grid.ColumnSpan="2" Background="#66000000" Visibility="{Binding IsTaskComposerOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <Border Width="500" Background="{DynamicResource PanelBrush}" CornerRadius="18" Padding="28" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <StackPanel>
+                            <TextBlock Text="Uus rühmaülesanne" Foreground="{DynamicResource TextBrush}" FontSize="24" FontWeight="SemiBold"/>
+                            <TextBlock Text="Kirjeldage põhiülesannet" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,8,0,20" FontSize="18"/>
+                            <TextBlock Text="Pealkiri" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,6" FontSize="18"/>
+                            <TextBox Style="{StaticResource InputStyle}" Text="{Binding ParentTaskName, UpdateSourceTrigger=PropertyChanged}" FontSize="18"/>
+                            <TextBlock Text="Kirjeldus" Foreground="{DynamicResource TextBrush}" Margin="0,17,0,6" FontSize="18"/>
+                            <TextBox Style="{StaticResource InputStyle}" Text="{Binding ParentTaskDescription, UpdateSourceTrigger=PropertyChanged}" Height="92" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" FontSize="18"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+                                <Button Content="Tühista" Command="{Binding CloseTaskComposerCommand}" Margin="0,0,8,0" FontSize="16"/>
+                                <Button Content="Loo põhiülesanne" Command="{Binding CreateTemplateCommand}" Background="{StaticResource AccentBrush}" Foreground="White" FontSize="16"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>
