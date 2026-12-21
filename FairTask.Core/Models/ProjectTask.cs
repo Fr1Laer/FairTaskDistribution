@@ -7,4 +7,5 @@ public class ProjectTask
     public string Description { get; set; } = string.Empty;
     public TaskDifficulty? Difficulty { get; set; }
     public int EstimatedHours { get; set; }
+    public TaskStatus Status { get; set; } = TaskStatus.NotStarted;
 }
