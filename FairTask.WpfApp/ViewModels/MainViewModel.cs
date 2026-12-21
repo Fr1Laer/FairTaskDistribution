@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 using FairTask.Core.Models;
+using FairTask.WpfApp.Properties;
 
 namespace FairTask.WpfApp.ViewModels;
 
@@ -43,7 +44,7 @@ public sealed class MainViewModel : ViewModelBase
     public string DeleteConfirmText { get => _deleteConfirmText; set { _deleteConfirmText = value; OnPropertyChanged(); } }
     public bool HasSelectedGroup => SelectedGroup is not null;
     public bool IsEmpty => Groups.Count == 0;
-    public string CurrentGroupTitle => SelectedGroup is null ? "Valige rühm" : SelectedGroup.Name;
+    public string CurrentGroupTitle => SelectedGroup is null ? Strings.SelectGroupHint : SelectedGroup.Name;
 
     public ICommand AddGroupCommand => new RelayCommand(AddGroup);
     public ICommand DeleteGroupCommand => new RelayCommand(DeleteGroup);
@@ -70,7 +71,7 @@ public sealed class MainViewModel : ViewModelBase
     {
         if (SelectedGroup is null) return;
         var group = SelectedGroup;
-        DeleteConfirmText = $"Kas olete kindel, et soovite rühma \"{group.Name}\" kustutada?";
+        DeleteConfirmText = string.Format(Strings.DeleteGroupConfirm, group.Name);
         _pendingDeleteAction = () =>
         {
             Groups.Remove(group);
@@ -92,7 +93,7 @@ public sealed class MainViewModel : ViewModelBase
     {
         if (SelectedGroup is null || SelectedMember is null) return;
         var member = SelectedMember;
-        DeleteConfirmText = $"Kas olete kindel, et soovite osaleja \"{member.Name}\" kustutada?";
+        DeleteConfirmText = string.Format(Strings.DeleteMemberConfirm, member.Name);
         _pendingDeleteAction = () =>
         {
             SelectedGroup.Members.Remove(member);
