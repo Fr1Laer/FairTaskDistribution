@@ -223,6 +223,19 @@
                         </StackPanel>
                     </Border>
                 </Grid>
+
+                <Grid Grid.ColumnSpan="2" Background="#66000000" Visibility="{Binding IsDeleteConfirmOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <Border Width="420" Background="{DynamicResource PanelBrush}" CornerRadius="18" Padding="28" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <StackPanel>
+                            <TextBlock Text="Kustutamine" Foreground="{DynamicResource TextBrush}" FontSize="24" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding DeleteConfirmText}" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,8,0,0" FontSize="18"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+                                <Button Content="Ei" Command="{Binding CancelDeleteCommand}" Margin="0,0,8,0" FontSize="16"/>
+                                <Button Content="Kustuta" Command="{Binding ConfirmDeleteCommand}" Background="#E14B4B" Foreground="White" FontSize="16"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
             </Grid>
         </Grid>
     </Border>

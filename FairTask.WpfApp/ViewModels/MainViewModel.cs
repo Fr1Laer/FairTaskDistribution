@@ -13,6 +13,9 @@ public sealed class MainViewModel : ViewModelBase
     private string _parentTaskName = string.Empty;
     private string _parentTaskDescription = string.Empty;
     private bool _isTaskComposerOpen;
+    private bool _isDeleteConfirmOpen;
+    private string _deleteConfirmText = string.Empty;
+    private Action? _pendingDeleteAction;
 
     public ObservableCollection<ProjectGroup> Groups { get; } = [];
 
@@ -36,6 +39,8 @@ public sealed class MainViewModel : ViewModelBase
     public string ParentTaskName { get => _parentTaskName; set { _parentTaskName = value; OnPropertyChanged(); } }
     public string ParentTaskDescription { get => _parentTaskDescription; set { _parentTaskDescription = value; OnPropertyChanged(); } }
     public bool IsTaskComposerOpen { get => _isTaskComposerOpen; set { _isTaskComposerOpen = value; OnPropertyChanged(); } }
+    public bool IsDeleteConfirmOpen { get => _isDeleteConfirmOpen; set { _isDeleteConfirmOpen = value; OnPropertyChanged(); } }
+    public string DeleteConfirmText { get => _deleteConfirmText; set { _deleteConfirmText = value; OnPropertyChanged(); } }
     public bool HasSelectedGroup => SelectedGroup is not null;
     public bool IsEmpty => Groups.Count == 0;
     public string CurrentGroupTitle => SelectedGroup is null ? "Valige rühm" : SelectedGroup.Name;
@@ -47,6 +52,8 @@ public sealed class MainViewModel : ViewModelBase
     public ICommand OpenTaskComposerCommand => new RelayCommand(() => IsTaskComposerOpen = true);
     public ICommand CloseTaskComposerCommand => new RelayCommand(() => IsTaskComposerOpen = false);
     public ICommand CreateTemplateCommand => new RelayCommand(CreateTemplate);
+    public ICommand ConfirmDeleteCommand => new RelayCommand(ConfirmDelete);
+    public ICommand CancelDeleteCommand => new RelayCommand(CancelDelete);
 
     private void AddGroup()
     {
@@ -62,9 +69,15 @@ public sealed class MainViewModel : ViewModelBase
     private void DeleteGroup()
     {
         if (SelectedGroup is null) return;
-        Groups.Remove(SelectedGroup);
-        SelectedGroup = Groups.FirstOrDefault();
-        OnPropertyChanged(nameof(IsEmpty));
+        var group = SelectedGroup;
+        DeleteConfirmText = $"Kas olete kindel, et soovite rühma \"{group.Name}\" kustutada?";
+        _pendingDeleteAction = () =>
+        {
+            Groups.Remove(group);
+            SelectedGroup = Groups.FirstOrDefault();
+            OnPropertyChanged(nameof(IsEmpty));
+        };
+        IsDeleteConfirmOpen = true;
     }
 
     private void AddMember()
@@ -78,8 +91,28 @@ public sealed class MainViewModel : ViewModelBase
     private void DeleteMember()
     {
         if (SelectedGroup is null || SelectedMember is null) return;
-        SelectedGroup.Members.Remove(SelectedMember);
-        SelectedMember = null;
+        var member = SelectedMember;
+        DeleteConfirmText = $"Kas olete kindel, et soovite osaleja \"{member.Name}\" kustutada?";
+        _pendingDeleteAction = () =>
+        {
+            SelectedGroup.Members.Remove(member);
+            SelectedMember = null;
+        };
+        IsDeleteConfirmOpen = true;
+    }
+
+    private void ConfirmDelete()
+    {
+        var action = _pendingDeleteAction;
+        _pendingDeleteAction = null;
+        IsDeleteConfirmOpen = false;
+        action?.Invoke();
+    }
+
+    private void CancelDelete()
+    {
+        _pendingDeleteAction = null;
+        IsDeleteConfirmOpen = false;
     }
 
     private void CreateTemplate()
