@@ -1,6 +1,8 @@
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using FairTask.Core.Models;
 using FairTask.WpfApp.ViewModels;
 
 namespace FairTask.WpfApp;
@@ -24,6 +26,57 @@ public partial class MainWindow : Window
     private void OpenParentTaskEdit(object sender, MouseButtonEventArgs e)
     {
         if (DataContext is MainViewModel viewModel) viewModel.OpenParentTaskEditCommand.Execute(null);
+    }
+
+    private void TaskDetailsDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ClickCount != 2) return;
+        if (sender is FrameworkElement { DataContext: ProjectTask task } && DataContext is MainViewModel viewModel)
+            viewModel.OpenTaskDetails(task);
+    }
+
+    private Border? _resizeTarget;
+    private Point _resizeStartPoint;
+    private double _resizeStartWidth;
+    private double _resizeStartHeight;
+
+    private void ResizeGrip_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is not FrameworkElement grip) return;
+        _resizeTarget = ParentTaskEditDialog;
+        _resizeStartPoint = e.GetPosition(null);
+        _resizeStartWidth = ParentTaskEditDialog.ActualWidth;
+        _resizeStartHeight = ParentTaskEditDialog.ActualHeight;
+        grip.CaptureMouse();
+        e.Handled = true;
+    }
+
+    private void ResizeGrip_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (_resizeTarget is null) return;
+        var delta = e.GetPosition(null) - _resizeStartPoint;
+        _resizeTarget.Width = Math.Clamp(_resizeStartWidth + delta.X, _resizeTarget.MinWidth, _resizeTarget.MaxWidth);
+        _resizeTarget.Height = Math.Clamp(_resizeStartHeight + delta.Y, _resizeTarget.MinHeight, _resizeTarget.MaxHeight);
+    }
+
+    private void ResizeGrip_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (_resizeTarget is null) return;
+        ((FrameworkElement)sender).ReleaseMouseCapture();
+        _resizeTarget = null;
+        e.Handled = true;
+    }
+
+    /// <summary>
+    /// Maksimeerimisel eemaldame nurga ümardamise ja raami, et akna servad
+    /// ei sulaks ülesande ribaga kokku.
+    /// </summary>
+    protected override void OnStateChanged(EventArgs e)
+    {
+        base.OnStateChanged(e);
+        var maximized = WindowState == WindowState.Maximized;
+        RootBorder.CornerRadius = new CornerRadius(maximized ? 0 : 20);
+        RootBorder.BorderThickness = new Thickness(maximized ? 0 : 1);
     }
 
     private void MinimizeWindow(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
