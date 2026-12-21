@@ -165,6 +165,9 @@
   <data name="TaskListHeader" xml:space="preserve">
     <value>Ülesannete nimekiri</value>
   </data>
+  <data name="ParentTasksHeader" xml:space="preserve">
+    <value>Peamised ülesanded</value>
+  </data>
   <data name="TaskHoursFormat" xml:space="preserve">
     <value>{0} h</value>
   </data>
@@ -200,5 +203,17 @@
   </data>
   <data name="NoButton" xml:space="preserve">
     <value>Ei</value>
+  </data>
+  <data name="DeleteParentTaskTooltip" xml:space="preserve">
+    <value>Kustuta peamine ülesanne</value>
+  </data>
+  <data name="DeleteParentConfirm" xml:space="preserve">
+    <value>Kas olete kindel, et soovite peamist ülesannet "{0}" kustutada?</value>
+  </data>
+  <data name="EditParentTaskTitle" xml:space="preserve">
+    <value>Muuda peamist ülesannet</value>
+  </data>
+  <data name="CreateTasksButton" xml:space="preserve">
+    <value>Loo ülesanded</value>
   </data>
 </root>

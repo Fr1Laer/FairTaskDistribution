@@ -84,6 +84,9 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
+        <Style x:Key="ParentTaskDeleteButtonStyle" TargetType="Button" BasedOn="{StaticResource ItemDeleteButtonStyle}">
+            <Setter Property="Visibility" Value="Visible"/>
+        </Style>
     </Window.Resources>
 
     <Border Background="{DynamicResource WindowBrush}" CornerRadius="20" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
@@ -191,9 +194,21 @@
 
                         <Border Grid.Column="1" Background="{DynamicResource PanelBrush}" CornerRadius="16" Padding="22" Margin="12,0,0,0">
                             <Grid>
-                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                                 <TextBlock Text="{x:Static props:Strings.TaskListHeader}" Foreground="{DynamicResource TextBrush}" FontSize="20" FontWeight="SemiBold"/>
-                                <ListBox Grid.Row="2" ItemsSource="{Binding SelectedGroup.Tasks}" Background="Transparent" BorderThickness="0">
+                                <TextBlock Grid.Row="1" Text="{x:Static props:Strings.ParentTasksHeader}" Foreground="{DynamicResource MutedBrush}" FontSize="14" FontWeight="SemiBold" Margin="0,14,0,0" Visibility="{Binding HasParentTask, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                <Border Grid.Row="2" CornerRadius="12" BorderThickness="1" BorderBrush="{StaticResource AccentBrush}" Background="#263278ED" Padding="12,11" Margin="0,8,0,0" Visibility="{Binding HasParentTask, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Cursor="Hand" MouseLeftButtonUp="OpenParentTaskEdit" ToolTip="{x:Static props:Strings.EditParentTaskTitle}">
+                                            <TextBlock Text="{Binding SelectedGroup.ParentTask.Name}" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold" FontSize="16" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding SelectedGroup.ParentTask.Description}" Foreground="{DynamicResource MutedBrush}" FontSize="14" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Style="{StaticResource ParentTaskDeleteButtonStyle}" ToolTip="{x:Static props:Strings.DeleteParentTaskTooltip}" Command="{Binding DeleteParentTaskCommand}"/>
+                                    </Grid>
+                                </Border>
+                                <Border Grid.Row="3" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14,0,0"/>
+                                <ListBox Grid.Row="4" ItemsSource="{Binding SelectedGroup.Tasks}" Background="Transparent" BorderThickness="0" Margin="0,14,0,0">
                                     <ListBox.ItemTemplate>
                                         <DataTemplate DataType="{x:Type models:ProjectTask}">
                                             <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="11" Padding="14" Margin="0,0,0,8">
@@ -222,6 +237,23 @@
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
                                 <Button Content="{x:Static props:Strings.CancelButton}" Command="{Binding CloseTaskComposerCommand}" Margin="0,0,8,0" FontSize="16"/>
                                 <Button Content="{x:Static props:Strings.CreateTaskButton}" Command="{Binding CreateTemplateCommand}" Background="{StaticResource AccentBrush}" Foreground="White" FontSize="16"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Grid Grid.ColumnSpan="2" Background="#66000000" Visibility="{Binding IsParentTaskEditOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <Border Width="500" Background="{DynamicResource PanelBrush}" CornerRadius="18" Padding="28" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <StackPanel>
+                            <TextBlock Text="{x:Static props:Strings.EditParentTaskTitle}" Foreground="{DynamicResource TextBrush}" FontSize="24" FontWeight="SemiBold"/>
+                            <TextBlock Text="{x:Static props:Strings.NewTaskSubtitle}" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,8,0,20" FontSize="18"/>
+                            <TextBlock Text="{x:Static props:Strings.TaskNameLabel}" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,6" FontSize="18"/>
+                            <TextBox Style="{StaticResource InputStyle}" Text="{Binding ParentTaskEditName, UpdateSourceTrigger=PropertyChanged}" FontSize="18"/>
+                            <TextBlock Text="{x:Static props:Strings.TaskDescriptionLabel}" Foreground="{DynamicResource TextBrush}" Margin="0,17,0,6" FontSize="18"/>
+                            <TextBox Style="{StaticResource InputStyle}" Text="{Binding ParentTaskEditDescription, UpdateSourceTrigger=PropertyChanged}" Height="92" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" FontSize="18"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+                                <Button Content="{x:Static props:Strings.CancelButton}" Command="{Binding CancelParentTaskEditCommand}" Margin="0,0,8,0" FontSize="16"/>
+                                <Button Content="{x:Static props:Strings.CreateTasksButton}" Command="{Binding CreateTasksFromParentCommand}" Background="{StaticResource AccentBrush}" Foreground="White" FontSize="16"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>

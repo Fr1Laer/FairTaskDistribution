@@ -14,6 +14,9 @@ public sealed class MainViewModel : ViewModelBase
     private string _parentTaskName = string.Empty;
     private string _parentTaskDescription = string.Empty;
     private bool _isTaskComposerOpen;
+    private bool _isParentTaskEditOpen;
+    private string _parentTaskEditName = string.Empty;
+    private string _parentTaskEditDescription = string.Empty;
     private bool _isDeleteConfirmOpen;
     private string _deleteConfirmText = string.Empty;
     private Action? _pendingDeleteAction;
@@ -31,6 +34,7 @@ public sealed class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(HasSelectedGroup));
             OnPropertyChanged(nameof(IsEmpty));
             OnPropertyChanged(nameof(CurrentGroupTitle));
+            OnPropertyChanged(nameof(HasParentTask));
         }
     }
 
@@ -40,9 +44,13 @@ public sealed class MainViewModel : ViewModelBase
     public string ParentTaskName { get => _parentTaskName; set { _parentTaskName = value; OnPropertyChanged(); } }
     public string ParentTaskDescription { get => _parentTaskDescription; set { _parentTaskDescription = value; OnPropertyChanged(); } }
     public bool IsTaskComposerOpen { get => _isTaskComposerOpen; set { _isTaskComposerOpen = value; OnPropertyChanged(); } }
+    public bool IsParentTaskEditOpen { get => _isParentTaskEditOpen; set { _isParentTaskEditOpen = value; OnPropertyChanged(); } }
+    public string ParentTaskEditName { get => _parentTaskEditName; set { _parentTaskEditName = value; OnPropertyChanged(); } }
+    public string ParentTaskEditDescription { get => _parentTaskEditDescription; set { _parentTaskEditDescription = value; OnPropertyChanged(); } }
     public bool IsDeleteConfirmOpen { get => _isDeleteConfirmOpen; set { _isDeleteConfirmOpen = value; OnPropertyChanged(); } }
     public string DeleteConfirmText { get => _deleteConfirmText; set { _deleteConfirmText = value; OnPropertyChanged(); } }
     public bool HasSelectedGroup => SelectedGroup is not null;
+    public bool HasParentTask => SelectedGroup?.ParentTask is not null;
     public bool IsEmpty => Groups.Count == 0;
     public string CurrentGroupTitle => SelectedGroup is null ? Strings.SelectGroupHint : SelectedGroup.Name;
 
@@ -50,9 +58,17 @@ public sealed class MainViewModel : ViewModelBase
     public ICommand DeleteGroupCommand => new RelayCommand(DeleteGroup);
     public ICommand AddMemberCommand => new RelayCommand(AddMember);
     public ICommand DeleteMemberCommand => new RelayCommand(DeleteMember);
-    public ICommand OpenTaskComposerCommand => new RelayCommand(() => IsTaskComposerOpen = true);
+    public ICommand OpenTaskComposerCommand => new RelayCommand(() =>
+    {
+        if (SelectedGroup?.ParentTask is null) IsTaskComposerOpen = true;
+        else OpenParentTaskEdit();
+    });
     public ICommand CloseTaskComposerCommand => new RelayCommand(() => IsTaskComposerOpen = false);
     public ICommand CreateTemplateCommand => new RelayCommand(CreateTemplate);
+    public ICommand DeleteParentTaskCommand => new RelayCommand(DeleteParentTask);
+    public ICommand OpenParentTaskEditCommand => new RelayCommand(OpenParentTaskEdit);
+    public ICommand CancelParentTaskEditCommand => new RelayCommand(() => IsParentTaskEditOpen = false);
+    public ICommand CreateTasksFromParentCommand => new RelayCommand(CreateTasksFromParent);
     public ICommand ConfirmDeleteCommand => new RelayCommand(ConfirmDelete);
     public ICommand CancelDeleteCommand => new RelayCommand(CancelDelete);
 
@@ -120,6 +136,46 @@ public sealed class MainViewModel : ViewModelBase
     {
         if (SelectedGroup is null || string.IsNullOrWhiteSpace(ParentTaskName)) return;
 
+        SelectedGroup.ParentTask = new ParentTask
+        {
+            Name = ParentTaskName.Trim(),
+            Description = ParentTaskDescription.Trim()
+        };
+        ParentTaskName = string.Empty;
+        ParentTaskDescription = string.Empty;
         IsTaskComposerOpen = false;
+        OnPropertyChanged(nameof(HasParentTask));
+    }
+
+    private void DeleteParentTask()
+    {
+        if (SelectedGroup?.ParentTask is null) return;
+        var parent = SelectedGroup.ParentTask;
+        DeleteConfirmText = string.Format(Strings.DeleteParentConfirm, parent.Name);
+        _pendingDeleteAction = () =>
+        {
+            if (SelectedGroup is not null) SelectedGroup.ParentTask = null;
+            OnPropertyChanged(nameof(HasParentTask));
+        };
+        IsDeleteConfirmOpen = true;
+    }
+
+    private void OpenParentTaskEdit()
+    {
+        if (SelectedGroup?.ParentTask is null) return;
+        ParentTaskEditName = SelectedGroup.ParentTask.Name;
+        ParentTaskEditDescription = SelectedGroup.ParentTask.Description;
+        IsParentTaskEditOpen = true;
+    }
+
+    private void CreateTasksFromParent()
+    {
+        if (SelectedGroup?.ParentTask is null) return;
+        if (!string.IsNullOrWhiteSpace(ParentTaskEditName))
+        {
+            SelectedGroup.ParentTask.Name = ParentTaskEditName.Trim();
+            SelectedGroup.ParentTask.Description = ParentTaskEditDescription.Trim();
+        }
+        IsParentTaskEditOpen = false;
     }
 }

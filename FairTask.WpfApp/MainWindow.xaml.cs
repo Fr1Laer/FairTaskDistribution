@@ -21,6 +21,11 @@ public partial class MainWindow : Window
         if (e.LeftButton == MouseButtonState.Pressed) DragMove();
     }
 
+    private void OpenParentTaskEdit(object sender, MouseButtonEventArgs e)
+    {
+        if (DataContext is MainViewModel viewModel) viewModel.OpenParentTaskEditCommand.Execute(null);
+    }
+
     private void MinimizeWindow(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void CloseWindow(object sender, RoutedEventArgs e) => Close();
 
