@@ -59,7 +59,7 @@ namespace FairTask.WpfApp.Properties {
                 resourceCulture = value;
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Lisa.
         /// </summary>
@@ -68,7 +68,7 @@ namespace FairTask.WpfApp.Properties {
                 return ResourceManager.GetString("AddMemberButton", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to FairTasks.
         /// </summary>
@@ -77,7 +77,7 @@ namespace FairTask.WpfApp.Properties {
                 return ResourceManager.GetString("AppTitle", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to FairTasks.
         /// </summary>
@@ -86,7 +86,7 @@ namespace FairTask.WpfApp.Properties {
                 return ResourceManager.GetString("AppTitleBar", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Tühista.
         /// </summary>
@@ -95,7 +95,7 @@ namespace FairTask.WpfApp.Properties {
                 return ResourceManager.GetString("CancelButton", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Sulge aken.
         /// </summary>
@@ -104,7 +104,7 @@ namespace FairTask.WpfApp.Properties {
                 return ResourceManager.GetString("CloseTooltip", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to ＋ Loo rühmaülesanne.
         /// </summary>
@@ -113,7 +113,7 @@ namespace FairTask.WpfApp.Properties {
                 return ResourceManager.GetString("CreateGroupTaskButton", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Loo põhiülesanne.
         /// </summary>
@@ -122,7 +122,7 @@ namespace FairTask.WpfApp.Properties {
                 return ResourceManager.GetString("CreateTaskButton", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Loo ülesanded.
         /// </summary>
@@ -131,7 +131,7 @@ namespace FairTask.WpfApp.Properties {
                 return ResourceManager.GetString("CreateTasksButton", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Kustuta.
         /// </summary>
@@ -140,7 +140,7 @@ namespace FairTask.WpfApp.Properties {
                 return ResourceManager.GetString("DeleteButton", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Kustutamine.
         /// </summary>
@@ -149,7 +149,7 @@ namespace FairTask.WpfApp.Properties {
                 return ResourceManager.GetString("DeleteConfirmTitle", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Kas olete kindel, et soovite rühma &quot;{0}&quot; kustutada?.
         /// </summary>
@@ -158,7 +158,7 @@ namespace FairTask.WpfApp.Properties {
                 return ResourceManager.GetString("DeleteGroupConfirm", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Kustuta rühm.
         /// </summary>
@@ -176,7 +176,7 @@ namespace FairTask.WpfApp.Properties {
                 return ResourceManager.GetString("DeleteMemberConfirm", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Kustuta osaleja.
         /// </summary>
@@ -185,7 +185,7 @@ namespace FairTask.WpfApp.Properties {
                 return ResourceManager.GetString("DeleteMemberTooltip", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Kas olete kindel, et soovite peamist ülesannet &quot;{0}&quot; kustutada?.
         /// </summary>
@@ -194,7 +194,7 @@ namespace FairTask.WpfApp.Properties {
                 return ResourceManager.GetString("DeleteParentConfirm", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Kustuta peamine ülesanne.
         /// </summary>
@@ -203,7 +203,7 @@ namespace FairTask.WpfApp.Properties {
                 return ResourceManager.GetString("DeleteParentTaskTooltip", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Muuda peamist ülesannet.
         /// </summary>
@@ -284,7 +284,7 @@ namespace FairTask.WpfApp.Properties {
                 return ResourceManager.GetString("NoButton", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Peamised ülesanded.
         /// </summary>
