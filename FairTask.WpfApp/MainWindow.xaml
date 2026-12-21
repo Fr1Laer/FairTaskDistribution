@@ -66,6 +66,21 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style x:Key="ItemDeleteButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Content" Value="✕"/>
+            <Setter Property="Foreground" Value="#E14B4B"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="6,2"/>
+            <Setter Property="Margin" Value="8,0,0,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Visibility" Value="Collapsed"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                    <Setter Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
     </Window.Resources>
 
     <Border Background="{DynamicResource WindowBrush}" CornerRadius="20" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
@@ -103,7 +118,7 @@
                         <TextBlock Text="MINU RÜHMAD" Foreground="{DynamicResource MutedBrush}" FontSize="16" FontWeight="SemiBold"/>
                         <Grid Grid.Row="1" Margin="0,12,0,13">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="42"/></Grid.ColumnDefinitions>
-                            <TextBox Style="{StaticResource InputStyle}" Text="{Binding NewGroupName, UpdateSourceTrigger=PropertyChanged}" ToolTip="Uue rühma nimi" FontSize="18"/>
+                            <TextBox Style="{StaticResource InputStyle}" Text="{Binding NewGroupName, UpdateSourceTrigger=PropertyChanged}" ToolTip="Uue rühma nimi" FontSize="18" MaxLength="25"/>
                             <Button Grid.Column="1" Command="{Binding AddGroupCommand}" Background="{StaticResource AccentBrush}" Foreground="White" Padding="0" Margin="7,0,0,0">
                                 <Grid Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <Border Width="14" Height="2" Background="White" CornerRadius="1" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -115,12 +130,16 @@
                             <ListBox.ItemTemplate>
                                 <DataTemplate DataType="{x:Type models:ProjectGroup}">
                                     <Border Padding="12,11" Margin="0" CornerRadius="10" Background="Transparent">
-                                        <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" FontSize="16"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" FontSize="16" VerticalAlignment="Center"/>
+                                            <Button Grid.Column="1" Style="{StaticResource ItemDeleteButtonStyle}" ToolTip="Kustuta rühm" Command="{Binding DataContext.DeleteGroupCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                        </Grid>
                                     </Border>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
                         </ListBox>
-                        <Button Grid.Row="3" Content="Kustuta valitud rühm" Command="{Binding DeleteGroupCommand}" Foreground="#E14B4B" HorizontalAlignment="Left" FontSize="16"/>
+
                     </Grid>
                 </Border>
 
@@ -153,14 +172,17 @@
                                     <ListBox.ItemTemplate>
                                         <DataTemplate DataType="{x:Type models:GroupMember}">
                                             <Border Background="Transparent" CornerRadius="10" Padding="12" Margin="0">
-                                                <StackPanel Orientation="Horizontal">
-                                                    <Ellipse Width="26" Height="26" Fill="#B8CCE9"/>
-                                                    <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" Margin="10,0,0,0" FontSize="16"/></StackPanel>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                    <StackPanel Orientation="Horizontal" Grid.Column="0">
+                                                        <Ellipse Width="26" Height="26" Fill="#B8CCE9"/>
+                                                        <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" Margin="10,0,0,0" FontSize="16"/></StackPanel>
+                                                    <Button Grid.Column="1" Style="{StaticResource ItemDeleteButtonStyle}" ToolTip="Kustuta osaleja" Command="{Binding DataContext.DeleteMemberCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                                </Grid>
                                             </Border>
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>
                                 </ListBox>
-                                <Button Grid.Row="3" Content="Kustuta valitud" Command="{Binding DeleteMemberCommand}" Foreground="#E14B4B" HorizontalAlignment="Left" FontSize="16"/>
                             </Grid>
                         </Border>
 
