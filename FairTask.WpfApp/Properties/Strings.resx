@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>FairTask</value>
+  </data>
+  <data name="AppTitleBar" xml:space="preserve">
+    <value>Fair Tasks</value>
+  </data>
+  <data name="ThemeToggleTooltip" xml:space="preserve">
+    <value>Muuda teemat</value>
+  </data>
+  <data name="MinimizeTooltip" xml:space="preserve">
+    <value>Minimeeri aken</value>
+  </data>
+  <data name="CloseTooltip" xml:space="preserve">
+    <value>Sulge aken</value>
+  </data>
+  <data name="MyGroupsHeader" xml:space="preserve">
+    <value>MINU RÜHMAD</value>
+  </data>
+  <data name="NewGroupNameTooltip" xml:space="preserve">
+    <value>Uue rühma nimi</value>
+  </data>
+  <data name="DeleteGroupTooltip" xml:space="preserve">
+    <value>Kustuta rühm</value>
+  </data>
+  <data name="CreateGroupTaskButton" xml:space="preserve">
+    <value>＋ Loo rühmaülesanne</value>
+  </data>
+  <data name="SelectGroupHint" xml:space="preserve">
+    <value>Valige rühm</value>
+  </data>
+  <data name="GroupSubtitle" xml:space="preserve">
+    <value>Halda meeskonda ja valmista ülesanded ette jagamiseks</value>
+  </data>
+  <data name="ParticipantsHeader" xml:space="preserve">
+    <value>Osalejad</value>
+  </data>
+  <data name="NewMemberTooltip" xml:space="preserve">
+    <value>Osaleja nimi</value>
+  </data>
+  <data name="AddMemberButton" xml:space="preserve">
+    <value>Lisa</value>
+  </data>
+  <data name="DeleteMemberTooltip" xml:space="preserve">
+    <value>Kustuta osaleja</value>
+  </data>
+  <data name="TaskListHeader" xml:space="preserve">
+    <value>Ülesannete nimekiri</value>
+  </data>
+  <data name="TaskHoursFormat" xml:space="preserve">
+    <value>{0} h</value>
+  </data>
+  <data name="NewTaskTitle" xml:space="preserve">
+    <value>Uus rühmaülesanne</value>
+  </data>
+  <data name="NewTaskSubtitle" xml:space="preserve">
+    <value>Kirjeldage põhiülesannet</value>
+  </data>
+  <data name="TaskNameLabel" xml:space="preserve">
+    <value>Pealkiri</value>
+  </data>
+  <data name="TaskDescriptionLabel" xml:space="preserve">
+    <value>Kirjeldus</value>
+  </data>
+  <data name="CancelButton" xml:space="preserve">
+    <value>Tühista</value>
+  </data>
+  <data name="CreateTaskButton" xml:space="preserve">
+    <value>Loo põhiülesanne</value>
+  </data>
+  <data name="DeleteConfirmTitle" xml:space="preserve">
+    <value>Kustutamine</value>
+  </data>
+  <data name="DeleteGroupConfirm" xml:space="preserve">
+    <value>Kas oled kindel, et soovite rühma "{0}" kustutada?</value>
+  </data>
+  <data name="DeleteMemberConfirm" xml:space="preserve">
+    <value>Kas oled kindel, et soovite osaleja "{0}" kustutada?</value>
+  </data>
+  <data name="DeleteButton" xml:space="preserve">
+    <value>Kustuta</value>
+  </data>
+  <data name="NoButton" xml:space="preserve">
+    <value>Ei</value>
+  </data>
+</root>
