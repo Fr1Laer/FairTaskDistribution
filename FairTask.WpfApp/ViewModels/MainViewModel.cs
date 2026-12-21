@@ -1,6 +1,10 @@
 using System.Collections.ObjectModel;
+using System.IO;
+using System.Net.Http;
 using System.Windows.Input;
 using FairTask.Core.Models;
+using FairTask.Core.Services;
+using FairTask.WpfApp.Configuration;
 using FairTask.WpfApp.Properties;
 
 namespace FairTask.WpfApp.ViewModels;
@@ -20,8 +24,15 @@ public sealed class MainViewModel : ViewModelBase
     private bool _isDeleteConfirmOpen;
     private string _deleteConfirmText = string.Empty;
     private Action? _pendingDeleteAction;
+    private bool _isGenerationOverlayOpen;
+    private ProjectTask? _taskDetails;
+    private bool _isTaskDetailsOpen;
+    private bool _isGenerating;
+    private string _generationStatus = string.Empty;
+    private string _regenerationFeedback = string.Empty;
 
     public ObservableCollection<ProjectGroup> Groups { get; } = [];
+    public ObservableCollection<GeneratedTaskRowViewModel> GeneratedTasks { get; } = [];
 
     public ProjectGroup? SelectedGroup
     {
@@ -49,6 +60,13 @@ public sealed class MainViewModel : ViewModelBase
     public string ParentTaskEditDescription { get => _parentTaskEditDescription; set { _parentTaskEditDescription = value; OnPropertyChanged(); } }
     public bool IsDeleteConfirmOpen { get => _isDeleteConfirmOpen; set { _isDeleteConfirmOpen = value; OnPropertyChanged(); } }
     public string DeleteConfirmText { get => _deleteConfirmText; set { _deleteConfirmText = value; OnPropertyChanged(); } }
+    public bool IsGenerationOverlayOpen { get => _isGenerationOverlayOpen; set { _isGenerationOverlayOpen = value; OnPropertyChanged(); } }
+    public ProjectTask? TaskDetails { get => _taskDetails; set { _taskDetails = value; OnPropertyChanged(); } }
+    public bool IsTaskDetailsOpen { get => _isTaskDetailsOpen; set { _isTaskDetailsOpen = value; OnPropertyChanged(); } }
+    public bool HasGeneratedTasks => GeneratedTasks.Count > 0;
+    public bool IsGenerating { get => _isGenerating; set { _isGenerating = value; OnPropertyChanged(); } }
+    public string GenerationStatus { get => _generationStatus; set { _generationStatus = value; OnPropertyChanged(); } }
+    public string RegenerationFeedback { get => _regenerationFeedback; set { _regenerationFeedback = value; OnPropertyChanged(); } }
     public bool HasSelectedGroup => SelectedGroup is not null;
     public bool HasParentTask => SelectedGroup?.ParentTask is not null;
     public bool IsEmpty => Groups.Count == 0;
@@ -69,6 +87,19 @@ public sealed class MainViewModel : ViewModelBase
     public ICommand OpenParentTaskEditCommand => new RelayCommand(OpenParentTaskEdit);
     public ICommand CancelParentTaskEditCommand => new RelayCommand(() => IsParentTaskEditOpen = false);
     public ICommand CreateTasksFromParentCommand => new RelayCommand(CreateTasksFromParent);
+    public ICommand RegenerateTasksCommand => new RelayCommand(RegenerateTasks);
+    public ICommand AcceptGeneratedTasksCommand => new RelayCommand(AcceptGeneratedTasks);
+    public ICommand CloseGenerationCommand => new RelayCommand(() => IsGenerationOverlayOpen = false);
+    public ICommand CloseTaskDetailsCommand => new RelayCommand(() => IsTaskDetailsOpen = false);
+
+    /// <summary>
+    /// Avab valitud alamsammu üksikasjade akna (topeltklõps nimekirjas).
+    /// </summary>
+    public void OpenTaskDetails(ProjectTask task)
+    {
+        TaskDetails = task;
+        IsTaskDetailsOpen = true;
+    }
     public ICommand ConfirmDeleteCommand => new RelayCommand(ConfirmDelete);
     public ICommand CancelDeleteCommand => new RelayCommand(CancelDelete);
 
@@ -177,5 +208,79 @@ public sealed class MainViewModel : ViewModelBase
             SelectedGroup.ParentTask.Description = ParentTaskEditDescription.Trim();
         }
         IsParentTaskEditOpen = false;
+        RegenerationFeedback = string.Empty;
+        StartGeneration(null);
+    }
+
+    private void RegenerateTasks()
+    {
+        StartGeneration(RegenerationFeedback);
+    }
+
+    private void AcceptGeneratedTasks()
+    {
+        if (SelectedGroup is null) return;
+        foreach (var row in GeneratedTasks.Where(row => row.IsSelected))
+        {
+            SelectedGroup.Tasks.Add(row.ToProjectTask());
+        }
+        GeneratedTasks.Clear();
+        OnPropertyChanged(nameof(HasGeneratedTasks));
+        RegenerationFeedback = string.Empty;
+        IsGenerationOverlayOpen = false;
+    }
+
+    private async void StartGeneration(string? feedback)
+    {
+        if (IsGenerating || SelectedGroup?.ParentTask is null) return;
+
+        var settings = AppSettings.Load();
+        if (!settings.HasApiKey)
+        {
+            GenerationStatus = Strings.ApiKeyMissingStatus;
+            IsGenerationOverlayOpen = true;
+            return;
+        }
+
+        IsGenerating = true;
+        GenerationStatus = Strings.GeneratingStatus;
+        IsGenerationOverlayOpen = true;
+        try
+        {
+            var prompt = BuildPrompt(SelectedGroup.ParentTask, feedback);
+            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
+            var service = new TaskGenerationService(httpClient, settings.Gemini.ApiKey, settings.Gemini.Model);
+            var tasks = await service.GenerateAsync(prompt);
+
+            GeneratedTasks.Clear();
+            foreach (var task in tasks)
+            {
+                GeneratedTasks.Add(new GeneratedTaskRowViewModel(task));
+            }
+            GenerationStatus = string.Empty;
+            OnPropertyChanged(nameof(HasGeneratedTasks));
+        }
+        catch (Exception ex)
+        {
+            GenerationStatus = ex is GeminiApiException apiEx
+                ? apiEx.Message
+                : Strings.GenerationFailedStatus;
+        }
+        finally
+        {
+            IsGenerating = false;
+        }
+    }
+
+    private static string BuildPrompt(ParentTask parent, string? feedback)
+    {
+        var template = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Prompts", "task-generation.txt"));
+        var feedbackSection = string.IsNullOrWhiteSpace(feedback)
+            ? string.Empty
+            : $"The user asked for changes to the previous result: {feedback.Trim()}{Environment.NewLine}Adjust the task list accordingly.";
+        return template
+            .Replace("{name}", parent.Name)
+            .Replace("{description}", parent.Description)
+            .Replace("{feedback}", feedbackSection);
     }
 }

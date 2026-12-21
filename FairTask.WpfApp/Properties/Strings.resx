@@ -186,6 +186,12 @@
   <data name="CancelButton" xml:space="preserve">
     <value>Tühista</value>
   </data>
+  <data name="CloseButton" xml:space="preserve">
+    <value>Sulge</value>
+  </data>
+  <data name="TaskDetailsTooltip" xml:space="preserve">
+    <value>Topeltklõps avab üksikasjad</value>
+  </data>
   <data name="CreateTaskButton" xml:space="preserve">
     <value>Loo põhiülesanne</value>
   </data>
@@ -215,5 +221,26 @@
   </data>
   <data name="CreateTasksButton" xml:space="preserve">
     <value>Loo ülesanded</value>
+  </data>
+  <data name="GeneratedTasksTitle" xml:space="preserve">
+    <value>Genereeritud ülesanded</value>
+  </data>
+  <data name="RegenerateButton" xml:space="preserve">
+    <value>Regenereeri</value>
+  </data>
+  <data name="FeedbackLabel" xml:space="preserve">
+    <value>Sovita muudatusi ja regenereeri</value>
+  </data>
+  <data name="AcceptTasksButton" xml:space="preserve">
+    <value>Kinnita</value>
+  </data>
+  <data name="GeneratingStatus" xml:space="preserve">
+    <value>Genereerib ülesandeid...</value>
+  </data>
+  <data name="ApiKeyMissingStatus" xml:space="preserve">
+    <value>API võti on puudulik. Avage appsettings.json ja sisestage oma Google AI Studio võti.</value>
+  </data>
+  <data name="GenerationFailedStatus" xml:space="preserve">
+    <value>Genereerimine ebaõnnestus. Kontrollige võtit ja proovige uuesti.</value>
   </data>
 </root>
