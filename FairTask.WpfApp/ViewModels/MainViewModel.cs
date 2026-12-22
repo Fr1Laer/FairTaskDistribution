@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Net.Http;
 using System.Windows.Input;
+using FairTask.Core.Data;
 using FairTask.Core.Models;
 using FairTask.Core.Services;
 using FairTask.WpfApp.Configuration;
@@ -33,6 +34,23 @@ public sealed class MainViewModel : ViewModelBase
 
     public ObservableCollection<ProjectGroup> Groups { get; } = [];
     public ObservableCollection<GeneratedTaskRowViewModel> GeneratedTasks { get; } = [];
+
+    private readonly FairTaskRepository _repository;
+
+    public MainViewModel(FairTaskRepository? repository = null)
+    {
+        _repository = repository ?? new FairTaskRepository();
+        foreach (var group in _repository.LoadGroups())
+        {
+            Groups.Add(group);
+        }
+        SelectedGroup = Groups.FirstOrDefault();
+    }
+
+    /// <summary>
+    /// Salvestab kogu praeguse liidese oleku andmebaasi.
+    /// </summary>
+    private void Save() => _repository.SaveAll(Groups);
 
     public ProjectGroup? SelectedGroup
     {
@@ -113,6 +131,7 @@ public sealed class MainViewModel : ViewModelBase
         SelectedGroup = group;
         NewGroupName = string.Empty;
         OnPropertyChanged(nameof(IsEmpty));
+        Save();
     }
 
     private void DeleteGroup()
@@ -135,6 +154,7 @@ public sealed class MainViewModel : ViewModelBase
         if (SelectedGroup is null || string.IsNullOrWhiteSpace(name)) return;
         SelectedGroup.Members.Add(new GroupMember { Name = name });
         NewMemberName = string.Empty;
+        Save();
     }
 
     private void DeleteMember()
@@ -156,6 +176,7 @@ public sealed class MainViewModel : ViewModelBase
         _pendingDeleteAction = null;
         IsDeleteConfirmOpen = false;
         action?.Invoke();
+        Save();
     }
 
     private void CancelDelete()
@@ -177,6 +198,7 @@ public sealed class MainViewModel : ViewModelBase
         ParentTaskDescription = string.Empty;
         IsTaskComposerOpen = false;
         OnPropertyChanged(nameof(HasParentTask));
+        Save();
     }
 
     private void DeleteParentTask()
@@ -211,6 +233,7 @@ public sealed class MainViewModel : ViewModelBase
             SelectedGroup.ParentTask.Name = ParentTaskEditName.Trim();
             SelectedGroup.ParentTask.Description = ParentTaskEditDescription.Trim();
         }
+        Save();
         IsParentTaskEditOpen = false;
     }
 
@@ -238,6 +261,7 @@ public sealed class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasGeneratedTasks));
         RegenerationFeedback = string.Empty;
         IsGenerationOverlayOpen = false;
+        Save();
     }
 
     private async void StartGeneration(string? feedback)
