@@ -93,7 +93,9 @@ public partial class MainWindow : Window
 
     /// <summary>
     /// Piirates maksimeeritud akna tööala piiresse, ei jää akna alumine
-    /// osa ülesande riba taha.
+    /// osa ülesande riba taha. Kuna sõnum märgitakse kohandatuks, rakendame
+    /// ka akna miinimum- ja maksimumsuurused ise, muidu kaotaks akna
+    /// MinWidth/MinHeight piirang võime vähendada akna sisu kohalt väiksemaks.
     /// </summary>
     private IntPtr WmGetMinMaxInfo(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
@@ -105,6 +107,17 @@ public partial class MainWindow : Window
             info.ptMaxPosition.y = (int)workArea.Top;
             info.ptMaxSize.x = (int)workArea.Width;
             info.ptMaxSize.y = (int)workArea.Height;
+
+            // WPF rakendab Miinimum-/maksimumsuuruseid selle sõnumi kaudu;
+            // koheldes sõnumi ise taastame piirangud käsitsi.
+            var scale = (PresentationSource.FromVisual(this) as HwndSource)?.CompositionTarget?.TransformToDevice.M11 ?? 1.0;
+            info.ptMinTrackSize.x = (int)Math.Ceiling(MinWidth * scale);
+            info.ptMinTrackSize.y = (int)Math.Ceiling(MinHeight * scale);
+            if (!double.IsPositiveInfinity(MaxWidth))
+                info.ptMaxTrackSize.x = (int)Math.Floor(MaxWidth * scale);
+            if (!double.IsPositiveInfinity(MaxHeight))
+                info.ptMaxTrackSize.y = (int)Math.Floor(MaxHeight * scale);
+
             Marshal.StructureToPtr(info, lParam, true);
             handled = true;
         }
