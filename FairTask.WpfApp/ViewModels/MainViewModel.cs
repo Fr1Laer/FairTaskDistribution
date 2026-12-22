@@ -86,6 +86,7 @@ public sealed class MainViewModel : ViewModelBase
     public ICommand DeleteParentTaskCommand => new RelayCommand(DeleteParentTask);
     public ICommand OpenParentTaskEditCommand => new RelayCommand(OpenParentTaskEdit);
     public ICommand CancelParentTaskEditCommand => new RelayCommand(() => IsParentTaskEditOpen = false);
+    public ICommand SaveParentTaskEditCommand => new RelayCommand(SaveParentTaskEdit);
     public ICommand CreateTasksFromParentCommand => new RelayCommand(CreateTasksFromParent);
     public ICommand RegenerateTasksCommand => new RelayCommand(RegenerateTasks);
     public ICommand AcceptGeneratedTasksCommand => new RelayCommand(AcceptGeneratedTasks);
@@ -199,7 +200,10 @@ public sealed class MainViewModel : ViewModelBase
         IsParentTaskEditOpen = true;
     }
 
-    private void CreateTasksFromParent()
+    /// <summary>
+    /// Salvestab redigeeritud ParentTask andmed ilma ülesandeid genereerimata.
+    /// </summary>
+    private void SaveParentTaskEdit()
     {
         if (SelectedGroup?.ParentTask is null) return;
         if (!string.IsNullOrWhiteSpace(ParentTaskEditName))
@@ -208,6 +212,12 @@ public sealed class MainViewModel : ViewModelBase
             SelectedGroup.ParentTask.Description = ParentTaskEditDescription.Trim();
         }
         IsParentTaskEditOpen = false;
+    }
+
+    private void CreateTasksFromParent()
+    {
+        if (SelectedGroup?.ParentTask is null) return;
+        SaveParentTaskEdit();
         RegenerationFeedback = string.Empty;
         StartGeneration(null);
     }

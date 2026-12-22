@@ -97,6 +97,15 @@ namespace FairTask.WpfApp.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Salvesta.
+        /// </summary>
+        public static string SaveButton {
+            get {
+                return ResourceManager.GetString("SaveButton", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Sulge.
         /// </summary>
         public static string CloseButton {

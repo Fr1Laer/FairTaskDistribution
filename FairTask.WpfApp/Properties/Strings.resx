@@ -186,6 +186,9 @@
   <data name="CancelButton" xml:space="preserve">
     <value>Tühista</value>
   </data>
+  <data name="SaveButton" xml:space="preserve">
+    <value>Salvesta</value>
+  </data>
   <data name="CloseButton" xml:space="preserve">
     <value>Sulge</value>
   </data>
