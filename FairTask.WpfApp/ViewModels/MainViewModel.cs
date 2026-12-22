@@ -1,6 +1,8 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.IO;
 using System.Net.Http;
+using System.Windows.Data;
 using System.Windows.Input;
 using FairTask.Core.Data;
 using FairTask.Core.Models;
@@ -33,6 +35,7 @@ public sealed class MainViewModel : ViewModelBase
     private string _generationStatus = string.Empty;
     private string _regenerationFeedback = string.Empty;
     private bool _isDistributionNoticeOpen;
+    private GroupMember? _filteredMember;
 
     public ObservableCollection<ProjectGroup> Groups { get; } = [];
     public ObservableCollection<GeneratedTaskRowViewModel> GeneratedTasks { get; } = [];
@@ -63,6 +66,41 @@ public sealed class MainViewModel : ViewModelBase
         if (group is null) return;
         var result = TaskDistributor.Distribute(group);
         if (result.UnassignedCount > 0) IsDistributionNoticeOpen = true;
+        // Jaotus muudab AssignedMemberId väärtusi, seega värskendame
+        // filtrit, et uused nimed kuvataks kohe.
+        RefreshTaskFilter();
+    }
+
+    /// <summary>
+    /// Rakendab liigfiltrí praeguse rühma ülesannete nimekiri vaatele.
+    /// </summary>
+    private void RefreshTaskFilter()
+    {
+        if (SelectedGroup is null) return;
+        var view = CollectionViewSource.GetDefaultView(SelectedGroup.Tasks);
+        var filter = FilteredMember;
+        view.Filter = obj => filter is null || (obj is ProjectTask task && task.AssignedMemberId == filter.Id);
+    }
+
+    /// <summary>
+    /// Lülitab ülesannete nimekiri filtrí liikme kaupa: sama liikme
+    /// kordamisklõps filter eemaldab.
+    /// </summary>
+    public void ToggleMemberFilter(GroupMember member) =>
+        FilteredMember = FilteredMember?.Id == member.Id ? null : member;
+
+    /// <summary>
+    /// Viib ülesande staadiumi ringi: NotStarted -> InProgress -> Completed -> NotStarted.
+    /// </summary>
+    public void CycleTaskStatus(ProjectTask task)
+    {
+        task.Status = task.Status switch
+        {
+            TaskStatus.NotStarted => TaskStatus.InProgress,
+            TaskStatus.InProgress => TaskStatus.Completed,
+            _ => TaskStatus.NotStarted
+        };
+        Save();
     }
 
     public ProjectGroup? SelectedGroup
@@ -72,11 +110,18 @@ public sealed class MainViewModel : ViewModelBase
         {
             _selectedGroup = value;
             _selectedMember = null;
+            // Filtri liige ei pruugi uues rühmas eksisteerida.
+            if (value is not null && FilteredMember is not null && !value.Members.Contains(FilteredMember))
+            {
+                FilteredMember = null;
+            }
             OnPropertyChanged();
             OnPropertyChanged(nameof(HasSelectedGroup));
             OnPropertyChanged(nameof(IsEmpty));
             OnPropertyChanged(nameof(CurrentGroupTitle));
             OnPropertyChanged(nameof(HasParentTask));
+            OnPropertyChanged(nameof(TasksView));
+            RefreshTaskFilter();
         }
     }
 
@@ -93,6 +138,30 @@ public sealed class MainViewModel : ViewModelBase
     public string DeleteConfirmText { get => _deleteConfirmText; set { _deleteConfirmText = value; OnPropertyChanged(); } }
     public bool IsGenerationOverlayOpen { get => _isGenerationOverlayOpen; set { _isGenerationOverlayOpen = value; OnPropertyChanged(); } }
     public bool IsDistributionNoticeOpen { get => _isDistributionNoticeOpen; set { _isDistributionNoticeOpen = value; OnPropertyChanged(); } }
+
+    /// <summary>
+    /// Rühma liige, kelle ülesanded praegu nimekirjas kuvatakse.
+    /// Null tähendab, et näidatakse kõiki ülesandeid.
+    /// </summary>
+    public GroupMember? FilteredMember
+    {
+        get => _filteredMember;
+        set
+        {
+            _filteredMember = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(HasFilteredMember));
+            RefreshTaskFilter();
+        }
+    }
+
+    public bool HasFilteredMember => FilteredMember is not null;
+
+    /// <summary>
+    /// Valitud rühma ülesannete nimekiri, mis arvestab liigfiltrit.
+    /// </summary>
+    public ICollectionView? TasksView =>
+        SelectedGroup is null ? null : CollectionViewSource.GetDefaultView(SelectedGroup.Tasks);
     public ProjectTask? TaskDetails { get => _taskDetails; set { _taskDetails = value; OnPropertyChanged(); } }
     public bool IsTaskDetailsOpen { get => _isTaskDetailsOpen; set { _isTaskDetailsOpen = value; OnPropertyChanged(); } }
     public bool HasGeneratedTasks => GeneratedTasks.Count > 0;
@@ -125,6 +194,7 @@ public sealed class MainViewModel : ViewModelBase
     public ICommand CloseGenerationCommand => new RelayCommand(() => IsGenerationOverlayOpen = false);
     public ICommand CloseTaskDetailsCommand => new RelayCommand(() => IsTaskDetailsOpen = false);
     public ICommand CloseDistributionNoticeCommand => new RelayCommand(() => IsDistributionNoticeOpen = false);
+    public ICommand ClearMemberFilterCommand => new RelayCommand(() => FilteredMember = null);
 
     /// <summary>
     /// Avab valitud alamsammu üksikasjade akna (topeltklõps nimekirjas).
@@ -182,6 +252,7 @@ public sealed class MainViewModel : ViewModelBase
         {
             SelectedGroup.Members.Remove(member);
             SelectedMember = null;
+            if (FilteredMember?.Id == member.Id) FilteredMember = null;
             // Eemaldatud liikme valminud ülesanded ei saa temale
             // viidata ja jäävad seega omata listiks.
             foreach (var task in SelectedGroup.Tasks.Where(t => t.Status == TaskStatus.Completed && t.AssignedMemberId == member.Id))
