@@ -331,7 +331,7 @@
                     </Border>
                 </Grid>
 
-                <Grid x:Name="GenerationOverlayArea" Grid.ColumnSpan="2" Background="#66000000" Margin="24,12" Visibility="{Binding IsGenerationOverlayOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Grid x:Name="GenerationOverlayArea" Grid.ColumnSpan="2" Background="#66000000" Visibility="{Binding IsGenerationOverlayOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <Border Width="680" Background="{DynamicResource PanelBrush}" CornerRadius="18" Padding="28" HorizontalAlignment="Center" VerticalAlignment="Center">
                         <Grid>
                             <Grid.RowDefinitions>
