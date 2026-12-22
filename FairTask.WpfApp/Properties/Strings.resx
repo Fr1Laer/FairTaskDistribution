@@ -201,6 +201,27 @@
   <data name="DistributionNoticeText" xml:space="preserve">
     <value>Rühmas ei ole ühtegi liiget, seega jäid ülesanded jagamata. Lisage rühma liikmeid ja ülesanded jagatakse automaatselt.</value>
   </data>
+  <data name="UnassignedLabel" xml:space="preserve">
+    <value>Määramata</value>
+  </data>
+  <data name="FilterLabel" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="ClearFilterTooltip" xml:space="preserve">
+    <value>Tühenda filter</value>
+  </data>
+  <data name="FilterMemberTooltip" xml:space="preserve">
+    <value>Klõpsa, et näha ainult selle liikme ülesandeid</value>
+  </data>
+  <data name="CycleStatusTooltip" xml:space="preserve">
+    <value>Klõpsa, et staadiumit vahetada</value>
+  </data>
+  <data name="StatusLabel" xml:space="preserve">
+    <value>Staatus</value>
+  </data>
+  <data name="AssigneeLabel" xml:space="preserve">
+    <value>Täitja</value>
+  </data>
   <data name="TaskDetailsTooltip" xml:space="preserve">
     <value>Topeltklõps avab üksikasjad</value>
   </data>

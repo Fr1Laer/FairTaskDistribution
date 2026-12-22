@@ -151,6 +151,69 @@ namespace FairTask.WpfApp.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Määramata.
+        /// </summary>
+        public static string UnassignedLabel {
+            get {
+                return ResourceManager.GetString("UnassignedLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Filter.
+        /// </summary>
+        public static string FilterLabel {
+            get {
+                return ResourceManager.GetString("FilterLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tühenda filter.
+        /// </summary>
+        public static string ClearFilterTooltip {
+            get {
+                return ResourceManager.GetString("ClearFilterTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Klõpsa, et näha ainult selle liikme ülesandeid.
+        /// </summary>
+        public static string FilterMemberTooltip {
+            get {
+                return ResourceManager.GetString("FilterMemberTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Klõpsa, et staadiumit vahetada.
+        /// </summary>
+        public static string CycleStatusTooltip {
+            get {
+                return ResourceManager.GetString("CycleStatusTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Staatus.
+        /// </summary>
+        public static string StatusLabel {
+            get {
+                return ResourceManager.GetString("StatusLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Täitja.
+        /// </summary>
+        public static string AssigneeLabel {
+            get {
+                return ResourceManager.GetString("AssigneeLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Sulge aken.
         /// </summary>
         public static string CloseTooltip {
