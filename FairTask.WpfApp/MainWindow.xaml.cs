@@ -37,6 +37,18 @@ public partial class MainWindow : Window
             viewModel.OpenTaskDetails(task);
     }
 
+    private void MemberRowClick(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: GroupMember member } && DataContext is MainViewModel viewModel)
+            viewModel.ToggleMemberFilter(member);
+    }
+
+    private void TaskStatusBadgeClick(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: ProjectTask task } && DataContext is MainViewModel viewModel)
+            viewModel.CycleTaskStatus(task);
+    }
+
     private Border? _resizeTarget;
     private Point _resizeStartPoint;
     private double _resizeStartWidth;
