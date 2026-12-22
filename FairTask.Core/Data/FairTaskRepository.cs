@@ -1,3 +1,4 @@
+using System.Data;
 using FairTask.Core.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -21,6 +22,44 @@ public sealed class FairTaskRepository : IDisposable
             .Options;
         _context = new FairTaskDbContext(options);
         _context.Database.EnsureCreated();
+        EnsureSchemaUpToDate();
+    }
+
+    /// <summary>
+    /// EnsureCreated ei lisa olemasolevasse andmebaasi uusi veerge,
+    /// seega lisame hiljem juurde tulnud veerud käsitsi.
+    /// </summary>
+    private void EnsureSchemaUpToDate()
+    {
+        var connection = _context.Database.GetDbConnection();
+        var openedHere = connection.State != ConnectionState.Open;
+        if (openedHere) connection.Open();
+        try
+        {
+            using var check = connection.CreateCommand();
+            check.CommandText = "PRAGMA table_info('Tasks')";
+            using var reader = check.ExecuteReader();
+            var hasColumn = false;
+            while (reader.Read())
+            {
+                if (reader.GetString(1) == "AssignedMemberId")
+                {
+                    hasColumn = true;
+                    break;
+                }
+            }
+
+            if (!hasColumn)
+            {
+                using var alter = connection.CreateCommand();
+                alter.CommandText = "ALTER TABLE \"Tasks\" ADD COLUMN \"AssignedMemberId\" TEXT NULL";
+                alter.ExecuteNonQuery();
+            }
+        }
+        finally
+        {
+            if (openedHere) connection.Close();
+        }
     }
 
     /// <summary>
