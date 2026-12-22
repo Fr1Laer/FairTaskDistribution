@@ -295,7 +295,7 @@
                     </Border>
                 </Grid>
 
-                <Grid x:Name="ParentTaskEditArea" Grid.ColumnSpan="2" Background="#66000000" Margin="24,12" Visibility="{Binding IsParentTaskEditOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Grid x:Name="ParentTaskEditArea" Grid.ColumnSpan="2" Background="#66000000" Visibility="{Binding IsParentTaskEditOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <Border x:Name="ParentTaskEditDialog" Width="560" MinWidth="460" MaxWidth="900" MinHeight="360" MaxHeight="520"
                             Background="{DynamicResource PanelBrush}" CornerRadius="18" Padding="28" HorizontalAlignment="Center" VerticalAlignment="Center">
                         <Grid>
@@ -313,17 +313,20 @@
                             <TextBlock Grid.Row="2" Text="{x:Static props:Strings.TaskNameLabel}" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,6" FontSize="18"/>
                             <TextBox Grid.Row="3" Style="{StaticResource InputStyle}" Text="{Binding ParentTaskEditName, UpdateSourceTrigger=PropertyChanged}" FontSize="18"/>
                             <TextBlock Grid.Row="4" Text="{x:Static props:Strings.TaskDescriptionLabel}" Foreground="{DynamicResource TextBrush}" Margin="0,17,0,6" FontSize="18"/>
-                            <TextBox Grid.Row="5" Style="{StaticResource InputStyle}" Text="{Binding ParentTaskEditDescription, UpdateSourceTrigger=PropertyChanged}" MinHeight="80" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" FontSize="18"/>
+                            <Grid Grid.Row="5">
+                                <TextBox Style="{StaticResource InputStyle}" Text="{Binding ParentTaskEditDescription, UpdateSourceTrigger=PropertyChanged}" MinHeight="80" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" FontSize="18" Padding="12,9,30,26"/>
+                                <!-- Suurust muutev haar kirjelduse tekstikasti paremas allnurgas. -->
+                                <Border Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,5,5"
+                                        Background="Transparent" Cursor="SizeNWSE"
+                                        MouseLeftButtonDown="ResizeGrip_MouseLeftButtonDown" MouseMove="ResizeGrip_MouseMove" MouseLeftButtonUp="ResizeGrip_MouseLeftButtonUp">
+                                    <Path Data="M 11,2 L 2,11 M 15,6 L 6,15 M 15,11 L 11,15" Stroke="{DynamicResource MutedBrush}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                </Border>
+                            </Grid>
                             <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
                                 <Button Content="{x:Static props:Strings.CancelButton}" Command="{Binding CancelParentTaskEditCommand}" Margin="0,0,8,0" FontSize="16"/>
+                                <Button Content="{x:Static props:Strings.SaveButton}" Command="{Binding SaveParentTaskEditCommand}" Margin="0,0,8,0" FontSize="16"/>
                                 <Button Content="{x:Static props:Strings.CreateTasksButton}" Command="{Binding CreateTasksFromParentCommand}" Background="{StaticResource AccentBrush}" Foreground="White" FontSize="16"/>
                             </StackPanel>
-                            <!-- Akna suurust muutev haar paremas allservas. -->
-                            <Border Width="20" Height="20" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,-22,-22,0"
-                                    Background="Transparent" Cursor="SizeNWSE"
-                                    MouseLeftButtonDown="ResizeGrip_MouseLeftButtonDown" MouseMove="ResizeGrip_MouseMove" MouseLeftButtonUp="ResizeGrip_MouseLeftButtonUp">
-                                <Path Data="M 13,3 L 3,13 M 17,7 L 7,17 M 17,13 L 13,17" Stroke="{DynamicResource MutedBrush}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                            </Border>
                         </Grid>
                     </Border>
                 </Grid>
@@ -394,7 +397,7 @@
                     </Border>
                 </Grid>
 
-                <Grid x:Name="TaskDetailsArea" Grid.ColumnSpan="2" Background="#66000000" Margin="24,12" Visibility="{Binding IsTaskDetailsOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Grid x:Name="TaskDetailsArea" Grid.ColumnSpan="2" Background="#66000000" Visibility="{Binding IsTaskDetailsOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <Border Width="460" Background="{DynamicResource PanelBrush}" CornerRadius="18" Padding="28" HorizontalAlignment="Center" VerticalAlignment="Center">
                         <StackPanel>
                             <TextBlock Text="{Binding TaskDetails.Name}" Foreground="{DynamicResource TextBrush}" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap"/>
