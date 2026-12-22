@@ -192,6 +192,15 @@
   <data name="CloseButton" xml:space="preserve">
     <value>Sulge</value>
   </data>
+  <data name="OkButton" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="DistributionNoticeTitle" xml:space="preserve">
+    <value>Ülesandeid ei jagatud</value>
+  </data>
+  <data name="DistributionNoticeText" xml:space="preserve">
+    <value>Rühmas ei ole ühtegi liiget, seega jäid ülesanded jagamata. Lisage rühma liikmeid ja ülesanded jagatakse automaatselt.</value>
+  </data>
   <data name="TaskDetailsTooltip" xml:space="preserve">
     <value>Topeltklõps avab üksikasjad</value>
   </data>

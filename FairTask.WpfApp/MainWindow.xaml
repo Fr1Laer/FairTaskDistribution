@@ -397,6 +397,18 @@
                     </Border>
                 </Grid>
 
+                <Grid Grid.ColumnSpan="2" Background="#66000000" Visibility="{Binding IsDistributionNoticeOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <Border Width="420" Background="{DynamicResource PanelBrush}" CornerRadius="18" Padding="28" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <StackPanel>
+                            <TextBlock Text="{x:Static props:Strings.DistributionNoticeTitle}" Foreground="{DynamicResource TextBrush}" FontSize="24" FontWeight="SemiBold"/>
+                            <TextBlock Text="{x:Static props:Strings.DistributionNoticeText}" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,8,0,0" FontSize="18"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+                                <Button Content="{x:Static props:Strings.OkButton}" Command="{Binding CloseDistributionNoticeCommand}" Background="{StaticResource AccentBrush}" Foreground="White" FontSize="16"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
                 <Grid x:Name="TaskDetailsArea" Grid.ColumnSpan="2" Background="#66000000" Visibility="{Binding IsTaskDetailsOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <Border Width="460" Background="{DynamicResource PanelBrush}" CornerRadius="18" Padding="28" HorizontalAlignment="Center" VerticalAlignment="Center">
                         <StackPanel>

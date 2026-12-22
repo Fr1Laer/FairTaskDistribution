@@ -7,6 +7,7 @@ using FairTask.Core.Models;
 using FairTask.Core.Services;
 using FairTask.WpfApp.Configuration;
 using FairTask.WpfApp.Properties;
+using TaskStatus = FairTask.Core.Models.TaskStatus;
 
 namespace FairTask.WpfApp.ViewModels;
 
@@ -31,6 +32,7 @@ public sealed class MainViewModel : ViewModelBase
     private bool _isGenerating;
     private string _generationStatus = string.Empty;
     private string _regenerationFeedback = string.Empty;
+    private bool _isDistributionNoticeOpen;
 
     public ObservableCollection<ProjectGroup> Groups { get; } = [];
     public ObservableCollection<GeneratedTaskRowViewModel> GeneratedTasks { get; } = [];
@@ -51,6 +53,17 @@ public sealed class MainViewModel : ViewModelBase
     /// Salvestab kogu praeguse liidese oleku andmebaasi.
     /// </summary>
     private void Save() => _repository.SaveAll(Groups);
+
+    /// <summary>
+    /// Jaotab rühma valmimata ülesanded liikmete vahel. Kui rühmas
+    /// ei ole ühtegi liiget, teavitame kasutajat hüpikaknaga.
+    /// </summary>
+    private void DistributeAndNotify(ProjectGroup? group)
+    {
+        if (group is null) return;
+        var result = TaskDistributor.Distribute(group);
+        if (result.UnassignedCount > 0) IsDistributionNoticeOpen = true;
+    }
 
     public ProjectGroup? SelectedGroup
     {
@@ -79,6 +92,7 @@ public sealed class MainViewModel : ViewModelBase
     public bool IsDeleteConfirmOpen { get => _isDeleteConfirmOpen; set { _isDeleteConfirmOpen = value; OnPropertyChanged(); } }
     public string DeleteConfirmText { get => _deleteConfirmText; set { _deleteConfirmText = value; OnPropertyChanged(); } }
     public bool IsGenerationOverlayOpen { get => _isGenerationOverlayOpen; set { _isGenerationOverlayOpen = value; OnPropertyChanged(); } }
+    public bool IsDistributionNoticeOpen { get => _isDistributionNoticeOpen; set { _isDistributionNoticeOpen = value; OnPropertyChanged(); } }
     public ProjectTask? TaskDetails { get => _taskDetails; set { _taskDetails = value; OnPropertyChanged(); } }
     public bool IsTaskDetailsOpen { get => _isTaskDetailsOpen; set { _isTaskDetailsOpen = value; OnPropertyChanged(); } }
     public bool HasGeneratedTasks => GeneratedTasks.Count > 0;
@@ -110,6 +124,7 @@ public sealed class MainViewModel : ViewModelBase
     public ICommand AcceptGeneratedTasksCommand => new RelayCommand(AcceptGeneratedTasks);
     public ICommand CloseGenerationCommand => new RelayCommand(() => IsGenerationOverlayOpen = false);
     public ICommand CloseTaskDetailsCommand => new RelayCommand(() => IsTaskDetailsOpen = false);
+    public ICommand CloseDistributionNoticeCommand => new RelayCommand(() => IsDistributionNoticeOpen = false);
 
     /// <summary>
     /// Avab valitud alamsammu üksikasjade akna (topeltklõps nimekirjas).
@@ -154,6 +169,7 @@ public sealed class MainViewModel : ViewModelBase
         if (SelectedGroup is null || string.IsNullOrWhiteSpace(name)) return;
         SelectedGroup.Members.Add(new GroupMember { Name = name });
         NewMemberName = string.Empty;
+        DistributeAndNotify(SelectedGroup);
         Save();
     }
 
@@ -166,6 +182,13 @@ public sealed class MainViewModel : ViewModelBase
         {
             SelectedGroup.Members.Remove(member);
             SelectedMember = null;
+            // Eemaldatud liikme valminud ülesanded ei saa temale
+            // viidata ja jäävad seega omata listiks.
+            foreach (var task in SelectedGroup.Tasks.Where(t => t.Status == TaskStatus.Completed && t.AssignedMemberId == member.Id))
+            {
+                task.AssignedMemberId = null;
+            }
+            DistributeAndNotify(SelectedGroup);
         };
         IsDeleteConfirmOpen = true;
     }
@@ -261,6 +284,7 @@ public sealed class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasGeneratedTasks));
         RegenerationFeedback = string.Empty;
         IsGenerationOverlayOpen = false;
+        DistributeAndNotify(SelectedGroup);
         Save();
     }
 
