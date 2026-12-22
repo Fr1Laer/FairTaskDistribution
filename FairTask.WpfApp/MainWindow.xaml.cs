@@ -1,6 +1,8 @@
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using FairTask.Core.Models;
 using FairTask.WpfApp.ViewModels;
@@ -65,6 +67,48 @@ public partial class MainWindow : Window
         ((FrameworkElement)sender).ReleaseMouseCapture();
         _resizeTarget = null;
         e.Handled = true;
+    }
+
+    private const int WM_GETMINMAXINFO = 0x0024;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct POINT { public int x; public int y; }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MINMAXINFO
+    {
+        public POINT ptReserved;
+        public POINT ptMaxSize;
+        public POINT ptMaxPosition;
+        public POINT ptMinTrackSize;
+        public POINT ptMaxTrackSize;
+    }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        var handle = new WindowInteropHelper(this).Handle;
+        HwndSource.FromHwnd(handle)?.AddHook(WmGetMinMaxInfo);
+    }
+
+    /// <summary>
+    /// Piirates maksimeeritud akna tööala piiresse, ei jää akna alumine
+    /// osa ülesande riba taha.
+    /// </summary>
+    private IntPtr WmGetMinMaxInfo(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == WM_GETMINMAXINFO)
+        {
+            var info = Marshal.PtrToStructure<MINMAXINFO>(lParam);
+            var workArea = SystemParameters.WorkArea;
+            info.ptMaxPosition.x = (int)workArea.Left;
+            info.ptMaxPosition.y = (int)workArea.Top;
+            info.ptMaxSize.x = (int)workArea.Width;
+            info.ptMaxSize.y = (int)workArea.Height;
+            Marshal.StructureToPtr(info, lParam, true);
+            handled = true;
+        }
+        return IntPtr.Zero;
     }
 
     /// <summary>
