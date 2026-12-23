@@ -15,6 +15,7 @@ public class FairTaskDbContext : DbContext
     public DbSet<GroupMember> Members => Set<GroupMember>();
     public DbSet<ProjectTask> Tasks => Set<ProjectTask>();
     public DbSet<ParentTask> ParentTasks => Set<ParentTask>();
+    public DbSet<UserSettings> Settings => Set<UserSettings>();
 
     public FairTaskDbContext(DbContextOptions<FairTaskDbContext> options) : base(options)
     {
@@ -26,6 +27,7 @@ public class FairTaskDbContext : DbContext
         modelBuilder.Entity<GroupMember>().Property(m => m.Id).ValueGeneratedNever();
         modelBuilder.Entity<ProjectTask>().Property(t => t.Id).ValueGeneratedNever();
         modelBuilder.Entity<ParentTask>().Property(p => p.Id).ValueGeneratedNever();
+        modelBuilder.Entity<UserSettings>().Property(s => s.Id).ValueGeneratedNever();
 
         modelBuilder.Entity<ProjectGroup>()
             .HasMany(g => g.Members)

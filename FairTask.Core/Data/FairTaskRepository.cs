@@ -1,4 +1,5 @@
 using System.Data;
+using System.Data.Common;
 using FairTask.Core.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -26,8 +27,8 @@ public sealed class FairTaskRepository : IDisposable
     }
 
     /// <summary>
-    /// EnsureCreated ei lisa olemasolevasse andmebaasi uusi veerge,
-    /// seega lisame hiljem juurde tulnud veerud käsitsi.
+    /// EnsureCreated ei lisa olemasolevasse andmebaasi uusi tabeleid
+    /// ega veerge, seega loome/viime hiljem juurde tulnud osad käsitsi.
     /// </summary>
     private void EnsureSchemaUpToDate()
     {
@@ -36,30 +37,81 @@ public sealed class FairTaskRepository : IDisposable
         if (openedHere) connection.Open();
         try
         {
-            using var check = connection.CreateCommand();
-            check.CommandText = "PRAGMA table_info('Tasks')";
-            using var reader = check.ExecuteReader();
-            var hasColumn = false;
-            while (reader.Read())
-            {
-                if (reader.GetString(1) == "AssignedMemberId")
-                {
-                    hasColumn = true;
-                    break;
-                }
-            }
-
-            if (!hasColumn)
-            {
-                using var alter = connection.CreateCommand();
-                alter.CommandText = "ALTER TABLE \"Tasks\" ADD COLUMN \"AssignedMemberId\" TEXT NULL";
-                alter.ExecuteNonQuery();
-            }
+            EnsureTasksAssignedMemberColumn(connection);
+            EnsureSettingsTable(connection);
         }
         finally
         {
             if (openedHere) connection.Close();
         }
+    }
+
+    private static void EnsureTasksAssignedMemberColumn(DbConnection connection)
+    {
+        using var check = connection.CreateCommand();
+        check.CommandText = "PRAGMA table_info('Tasks')";
+        using var reader = check.ExecuteReader();
+        var hasColumn = false;
+        while (reader.Read())
+        {
+            if (reader.GetString(1) == "AssignedMemberId")
+            {
+                hasColumn = true;
+                break;
+            }
+        }
+
+        if (!hasColumn)
+        {
+            using var alter = connection.CreateCommand();
+            alter.CommandText = "ALTER TABLE \"Tasks\" ADD COLUMN \"AssignedMemberId\" TEXT NULL";
+            alter.ExecuteNonQuery();
+        }
+    }
+
+    private static void EnsureSettingsTable(DbConnection connection)
+    {
+        using var check = connection.CreateCommand();
+        check.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='Settings'";
+        var exists = Convert.ToInt64(check.ExecuteScalar()) > 0;
+        if (exists) return;
+
+        using var create = connection.CreateCommand();
+        create.CommandText = """
+            CREATE TABLE "Settings" (
+                "Id" TEXT NOT NULL CONSTRAINT "PK_Settings" PRIMARY KEY,
+                "GeminiApiKey" TEXT NOT NULL,
+                "DefaultDarkTheme" INTEGER NOT NULL DEFAULT 0
+            )
+            """;
+        create.ExecuteNonQuery();
+    }
+
+    /// <summary>
+    /// Laeb rakenduse seadistused. Kui tabel on tühi, tagastame
+    /// vaikeväärtustega eksemplari, mis salvestatakse esimesel
+    /// SaveSettings kutsumisel.
+    /// </summary>
+    public UserSettings LoadSettings() => _context.Settings.FirstOrDefault() ?? new UserSettings();
+
+    /// <summary>
+    /// Salvestab seadistused: uuendame olemasolevat rida või lisame
+    /// uue. Meetod talub ka olukorda, kus instants on EF trackingust
+    /// lahkunud (nt pärast SaveAll Clear-kutsumist).
+    /// </summary>
+    public void SaveSettings(UserSettings settings)
+    {
+        var existing = _context.Settings.FirstOrDefault(s => s.Id == settings.Id);
+        if (existing is not null)
+        {
+            existing.GeminiApiKey = settings.GeminiApiKey;
+            existing.DefaultDarkTheme = settings.DefaultDarkTheme;
+        }
+        else
+        {
+            _context.Settings.Add(settings);
+        }
+        _context.SaveChanges();
     }
 
     /// <summary>
