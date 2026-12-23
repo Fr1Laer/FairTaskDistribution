@@ -5,6 +5,7 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using FairTask.Core.Models;
+using FairTask.WpfApp.Properties;
 using FairTask.WpfApp.ViewModels;
 
 namespace FairTask.WpfApp;
@@ -16,8 +17,11 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        DataContext = new MainViewModel();
-        SetTheme(false);
+        var viewModel = new MainViewModel();
+        viewModel.ThemeChanged += dark => SetTheme(dark);
+        DataContext = viewModel;
+        _darkMode = viewModel.DefaultDarkTheme;
+        SetTheme(_darkMode);
     }
 
     private void WindowDrag(object sender, MouseButtonEventArgs e)
@@ -154,7 +158,44 @@ public partial class MainWindow : Window
     private void ToggleTheme(object sender, RoutedEventArgs e)
     {
         _darkMode = !_darkMode;
-        SetTheme(_darkMode);
+        if (DataContext is MainViewModel viewModel)
+            viewModel.SaveThemePreference(_darkMode);
+        else
+            SetTheme(_darkMode);
+    }
+
+    private void ApiKeyBox_PasswordChanged(object sender, RoutedEventArgs e)
+    {
+        if (sender is PasswordBox box && DataContext is MainViewModel viewModel)
+            viewModel.SettingsApiKeyInput = box.Password;
+    }
+
+    private void ToggleApiKeyVisibility(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainViewModel viewModel) return;
+        viewModel.IsApiKeyVisible = !viewModel.IsApiKeyVisible;
+        // Hoia varjatud väli alati võtmega sünkis.
+        ApiKeyBox.Password = viewModel.SettingsApiKeyInput;
+        if (sender is Button button)
+            button.Content = viewModel.IsApiKeyVisible ? Strings.HideApiKeyButton : Strings.ShowApiKeyButton;
+    }
+
+    private void SettingsArea_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (sender is not Grid { Visibility: Visibility.Visible }) return;
+        if (DataContext is not MainViewModel viewModel) return;
+        ApiKeyBox.Password = viewModel.SettingsApiKeyInput;
+        ToggleApiKeyButton.Content = Strings.ShowApiKeyButton;
+    }
+
+    private void SelectLightThemeClick(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel viewModel) viewModel.SettingsThemeIndex = 0;
+    }
+
+    private void SelectDarkThemeClick(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel viewModel) viewModel.SettingsThemeIndex = 1;
     }
 
     private void SetTheme(bool dark)

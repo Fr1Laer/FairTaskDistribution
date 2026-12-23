@@ -23,6 +23,7 @@
         <conv:HoursFormatConverter x:Key="HoursFormatConverter"/>
         <conv:ScrollAreaHeightConverter x:Key="ScrollAreaHeightConverter"/>
         <conv:AssignedMemberNameConverter x:Key="AssignedMemberNameConverter"/>
+        <conv:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter"/>
         <Style x:Key="StatusBadgeStyle" TargetType="Border">
             <Setter Property="Background" Value="#269E9E9E"/>
             <Setter Property="TextElement.Foreground" Value="#777780"/>
@@ -55,6 +56,36 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+        <Style x:Key="PasswordInputStyle" TargetType="PasswordBox">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Padding" Value="12,9"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="ThemeOptionButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+        </Style>
+        <Style x:Key="ThemeOptionLightStyle" TargetType="Button" BasedOn="{StaticResource ThemeOptionButtonStyle}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding SettingsThemeIndex}" Value="0">
+                    <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ThemeOptionDarkStyle" TargetType="Button" BasedOn="{StaticResource ThemeOptionButtonStyle}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding SettingsThemeIndex}" Value="1">
+                    <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
         <Style x:Key="InputStyle" TargetType="TextBox">
             <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
@@ -211,6 +242,7 @@
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
                         </ListBox>
+                        <Button Grid.Row="3" Content="⚙" ToolTip="{x:Static props:Strings.SettingsTooltip}" Command="{Binding OpenSettingsCommand}" Background="Transparent" Foreground="{DynamicResource MutedBrush}" FontSize="18" Padding="8,6" Margin="0,12,0,0" HorizontalAlignment="Left"/>
 
                     </Grid>
                 </Border>
@@ -439,6 +471,34 @@
                             <TextBlock Text="{x:Static props:Strings.DistributionNoticeText}" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,8,0,0" FontSize="18"/>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
                                 <Button Content="{x:Static props:Strings.OkButton}" Command="{Binding CloseDistributionNoticeCommand}" Background="{StaticResource AccentBrush}" Foreground="White" FontSize="16"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Grid x:Name="SettingsArea" Grid.ColumnSpan="2" Background="#66000000" Visibility="{Binding IsSettingsOpen, Converter={StaticResource BooleanToVisibilityConverter}}" IsVisibleChanged="SettingsArea_IsVisibleChanged">
+                    <Border Width="520" Background="{DynamicResource PanelBrush}" CornerRadius="18" Padding="28" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <StackPanel>
+                            <TextBlock Text="{x:Static props:Strings.SettingsTitle}" Foreground="{DynamicResource TextBrush}" FontSize="24" FontWeight="SemiBold"/>
+                            <TextBlock Text="{x:Static props:Strings.ApiKeyLabel}" Foreground="{DynamicResource TextBrush}" Margin="0,22,0,6" FontSize="18"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <TextBox x:Name="ApiKeyTextBox" Grid.Column="0" Style="{StaticResource InputStyle}" Text="{Binding SettingsApiKeyInput, UpdateSourceTrigger=PropertyChanged}" FontSize="16" Visibility="{Binding IsApiKeyVisible, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                <PasswordBox x:Name="ApiKeyBox" Grid.Column="0" Style="{StaticResource PasswordInputStyle}" FontSize="16" PasswordChanged="ApiKeyBox_PasswordChanged" Visibility="{Binding IsApiKeyVisible, Converter={StaticResource InverseBooleanToVisibilityConverter}}"/>
+                                <Button x:Name="ToggleApiKeyButton" Grid.Column="1" Content="{x:Static props:Strings.ShowApiKeyButton}" Click="ToggleApiKeyVisibility" FontSize="14" Padding="12,9" Margin="7,0,0,0"/>
+                            </Grid>
+                            <TextBlock Text="{x:Static props:Strings.ApiKeyHint}" Foreground="{DynamicResource MutedBrush}" FontSize="14" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                            <TextBlock Text="{x:Static props:Strings.ApiKeyFormatWarning}" Foreground="#B45309" FontSize="14" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding ShowApiKeyFormatWarning, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                            <TextBlock Text="{x:Static props:Strings.ThemeLabel}" Foreground="{DynamicResource TextBrush}" Margin="0,22,0,6" FontSize="18"/>
+                            <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="12" Padding="4" HorizontalAlignment="Left">
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="{x:Static props:Strings.ThemeLight}" Click="SelectLightThemeClick" Style="{StaticResource ThemeOptionLightStyle}" Padding="18,9"/>
+                                    <Button Content="{x:Static props:Strings.ThemeDark}" Click="SelectDarkThemeClick" Style="{StaticResource ThemeOptionDarkStyle}" Padding="18,9" Margin="4,0,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,26,0,0">
+                                <Button Content="{x:Static props:Strings.CancelButton}" Command="{Binding CloseSettingsCommand}" Margin="0,0,8,0" FontSize="16"/>
+                                <Button Content="{x:Static props:Strings.SaveButton}" Command="{Binding SaveSettingsCommand}" Background="{StaticResource AccentBrush}" Foreground="White" FontSize="16"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>
