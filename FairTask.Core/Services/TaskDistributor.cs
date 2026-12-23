@@ -16,7 +16,7 @@ public static class TaskDistributor
 
     public static Result Distribute(ProjectGroup group)
     {
-        var pending = group.Tasks.Where(t => t.Status != TaskStatus.Completed).ToList();
+        var pending = group.Tasks.Where(t => !t.IsDraft && t.Status != TaskStatus.Completed).ToList();
         if (pending.Count == 0) return new Result(0, 0);
 
         if (group.Members.Count == 0)
@@ -39,6 +39,51 @@ public static class TaskDistributor
             // MinBy tagastab esimese miinimumi — võrdse koormuse korral
             // saab ülesande see liige, kes lisati rühma varasemalt.
             // Liikmete arv on kontrollitud eespool, seega siht alati olemas.
+            var target = group.Members.MinBy(m => loads[m.Id])!;
+            task.AssignedMemberId = target.Id;
+            loads[target.Id] += TaskScoring.GetTaskScore(task);
+            assigned++;
+        }
+
+        return new Result(assigned, 0);
+    }
+
+    /// <summary>
+    /// Jaotab ainult veel määramata ülesanded (variant A): varasemalt
+    /// juba määratud ülesanded jäetakse puutmatuks, et kasutaja olemas
+    /// olevad jaotused ei muutuks. Uute ülesannete jaotamisel arvestame
+    /// liikmete praegust koormust olemasolevate määramiste põhjal.
+    /// </summary>
+    public static Result DistributeNew(ProjectGroup group)
+    {
+        var pending = group.Tasks
+            .Where(t => !t.IsDraft && t.Status != TaskStatus.Completed)
+            .ToList();
+        if (pending.Count == 0) return new Result(0, 0);
+
+        var unassigned = pending.Where(t => t.AssignedMemberId is null).ToList();
+        if (unassigned.Count == 0) return new Result(0, 0);
+
+        if (group.Members.Count == 0)
+        {
+            return new Result(0, unassigned.Count);
+        }
+
+        // Praegune koormus tekib juba määratud ülesannetest; neid ei puuduta.
+        var loads = group.Members.ToDictionary(m => m.Id, _ => 0);
+        foreach (var task in pending)
+        {
+            if (task.AssignedMemberId is Guid memberId && loads.ContainsKey(memberId))
+            {
+                loads[memberId] += TaskScoring.GetTaskScore(task);
+            }
+        }
+
+        var ordered = unassigned.OrderByDescending(t => TaskScoring.GetTaskScore(t)).ToList();
+
+        var assigned = 0;
+        foreach (var task in ordered)
+        {
             var target = group.Members.MinBy(m => loads[m.Id])!;
             task.AssignedMemberId = target.Id;
             loads[target.Id] += TaskScoring.GetTaskScore(task);

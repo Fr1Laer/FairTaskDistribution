@@ -38,6 +38,7 @@ public sealed class FairTaskRepository : IDisposable
         try
         {
             EnsureTasksAssignedMemberColumn(connection);
+            EnsureTasksIsDraftColumn(connection);
             EnsureSettingsTable(connection);
         }
         finally
@@ -48,25 +49,32 @@ public sealed class FairTaskRepository : IDisposable
 
     private static void EnsureTasksAssignedMemberColumn(DbConnection connection)
     {
+        if (TasksColumnExists(connection, "AssignedMemberId")) return;
+
+        using var alter = connection.CreateCommand();
+        alter.CommandText = "ALTER TABLE \"Tasks\" ADD COLUMN \"AssignedMemberId\" TEXT NULL";
+        alter.ExecuteNonQuery();
+    }
+
+    private static void EnsureTasksIsDraftColumn(DbConnection connection)
+    {
+        if (TasksColumnExists(connection, "IsDraft")) return;
+
+        using var alter = connection.CreateCommand();
+        alter.CommandText = "ALTER TABLE \"Tasks\" ADD COLUMN \"IsDraft\" INTEGER NOT NULL DEFAULT 0";
+        alter.ExecuteNonQuery();
+    }
+
+    private static bool TasksColumnExists(DbConnection connection, string columnName)
+    {
         using var check = connection.CreateCommand();
         check.CommandText = "PRAGMA table_info('Tasks')";
         using var reader = check.ExecuteReader();
-        var hasColumn = false;
         while (reader.Read())
         {
-            if (reader.GetString(1) == "AssignedMemberId")
-            {
-                hasColumn = true;
-                break;
-            }
+            if (reader.GetString(1) == columnName) return true;
         }
-
-        if (!hasColumn)
-        {
-            using var alter = connection.CreateCommand();
-            alter.CommandText = "ALTER TABLE \"Tasks\" ADD COLUMN \"AssignedMemberId\" TEXT NULL";
-            alter.ExecuteNonQuery();
-        }
+        return false;
     }
 
     private static void EnsureSettingsTable(DbConnection connection)
