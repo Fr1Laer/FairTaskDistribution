@@ -306,4 +306,28 @@
   <data name="ThemeDark" xml:space="preserve">
     <value>Tume</value>
   </data>
+  <data name="AddTaskButton" xml:space="preserve">
+    <value>＋ Lisa ülesanne</value>
+  </data>
+  <data name="AddTaskTooltip" xml:space="preserve">
+    <value>Lisa ülesanne käsitsi, ilma AI abieta</value>
+  </data>
+  <data name="DifficultyLabel" xml:space="preserve">
+    <value>Raskusaste</value>
+  </data>
+  <data name="HoursLabel" xml:space="preserve">
+    <value>Hinnangulised tunnid</value>
+  </data>
+  <data name="NewSubtaskTitle" xml:space="preserve">
+    <value>Uus ülesanne</value>
+  </data>
+  <data name="DeleteTaskConfirm" xml:space="preserve">
+    <value>Kas olete kindel, et soovite ülesande "{0}" kustutada?</value>
+  </data>
+  <data name="EmptyGeneratedHint" xml:space="preserve">
+    <value>Ülesandeid pole veel genereeritud.</value>
+  </data>
+  <data name="DeleteGeneratedTaskTooltip" xml:space="preserve">
+    <value>Eemalda see genereeritud ülesanne</value>
+  </data>
 </root>

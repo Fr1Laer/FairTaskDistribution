@@ -304,6 +304,78 @@ namespace FairTask.WpfApp.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to ＋ Lisa ülesanne.
+        /// </summary>
+        public static string AddTaskButton {
+            get {
+                return ResourceManager.GetString("AddTaskButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lisa ülesanne käsitsi, ilma AI abieta.
+        /// </summary>
+        public static string AddTaskTooltip {
+            get {
+                return ResourceManager.GetString("AddTaskTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Raskusaste.
+        /// </summary>
+        public static string DifficultyLabel {
+            get {
+                return ResourceManager.GetString("DifficultyLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hinnangulised tunnid.
+        /// </summary>
+        public static string HoursLabel {
+            get {
+                return ResourceManager.GetString("HoursLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uus ülesanne.
+        /// </summary>
+        public static string NewSubtaskTitle {
+            get {
+                return ResourceManager.GetString("NewSubtaskTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Kas olete kindel, et soovite ülesanne.
+        /// </summary>
+        public static string DeleteTaskConfirm {
+            get {
+                return ResourceManager.GetString("DeleteTaskConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ülesandeid pole veel genereeritud..
+        /// </summary>
+        public static string EmptyGeneratedHint {
+            get {
+                return ResourceManager.GetString("EmptyGeneratedHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Eemalda see genereeritud ülesanne.
+        /// </summary>
+        public static string DeleteGeneratedTaskTooltip {
+            get {
+                return ResourceManager.GetString("DeleteGeneratedTaskTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Sulge aken.
         /// </summary>
         public static string CloseTooltip {
