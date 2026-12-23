@@ -28,9 +28,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="Prompts\task-generation.txt">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
+    <!-- Prompti mall on sisse ehitatud ressurss, et portable exe
+         oleks tõeliselt ühe failina levitatav. -->
+    <EmbeddedResource Include="Prompts\task-generation.txt" />
   </ItemGroup>
 
 </Project>

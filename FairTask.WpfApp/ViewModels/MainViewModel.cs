@@ -699,9 +699,23 @@ public sealed class MainViewModel : ViewModelBase
         }
     }
 
+    /// <summary>
+    /// Laeb prompti malli sisse ehitatud ressurssina. Varem loeti see
+    /// failist kaustast Prompts; ressurssina see töötab ka siis, kui
+    /// rakendus on levitatud ühe portable exe-failina.
+    /// </summary>
+    private static string LoadPromptTemplate()
+    {
+        using var stream = typeof(MainViewModel).Assembly
+            .GetManifestResourceStream("FairTask.WpfApp.Prompts.task-generation.txt")
+            ?? throw new InvalidOperationException("Prompt template resource is missing.");
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    }
+
     private static string BuildPrompt(ParentTask parent, string? feedback)
     {
-        var template = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Prompts", "task-generation.txt"));
+        var template = LoadPromptTemplate();
         var feedbackSection = string.IsNullOrWhiteSpace(feedback)
             ? string.Empty
             : $"The user asked for changes to the previous result: {feedback.Trim()}{Environment.NewLine}Adjust the task list accordingly.";
