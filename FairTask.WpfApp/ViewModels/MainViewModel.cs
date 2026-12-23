@@ -7,7 +7,6 @@ using System.Windows.Input;
 using FairTask.Core.Data;
 using FairTask.Core.Models;
 using FairTask.Core.Services;
-using FairTask.WpfApp.Configuration;
 using FairTask.WpfApp.Properties;
 using TaskStatus = FairTask.Core.Models.TaskStatus;
 
@@ -42,7 +41,6 @@ public sealed class MainViewModel : ViewModelBase
     private bool _isDistributionNoticeOpen;
     private GroupMember? _filteredMember;
     private readonly UserSettings _settings;
-    private readonly string _geminiModel;
     private string _settingsApiKeyInput = string.Empty;
     private bool _isApiKeyVisible;
     private bool _isSettingsOpen;
@@ -68,8 +66,6 @@ public sealed class MainViewModel : ViewModelBase
         }
         SelectedGroup = Groups.FirstOrDefault();
         _settings = _repository.LoadSettings();
-        _geminiModel = AppSettings.Load().Gemini.Model;
-        MigrateApiKeyFromConfig();
     }
 
     /// <summary>
@@ -144,6 +140,12 @@ public sealed class MainViewModel : ViewModelBase
     /// Teema eelistus, mis rakendatakse rakenduse käivitamisel.
     /// </summary>
     public bool DefaultDarkTheme => _settings.DefaultDarkTheme;
+
+    /// <summary>
+    /// Praegune Gemini mudel. Mudel on koodis konstandina fikseeritud,
+    /// seega kuvame selle seadiste aknas ainult teabeks.
+    /// </summary>
+    public string UsedGeminiModel => TaskGenerationService.DefaultModel;
 
     /// <summary>
     /// Tekitatakse, kui kasutaja valis teema, mis rakendatakse kohe.
@@ -228,20 +230,6 @@ public sealed class MainViewModel : ViewModelBase
         _settings.DefaultDarkTheme = dark;
         _repository.SaveSettings(_settings);
         ThemeChanged?.Invoke(dark);
-    }
-
-    /// <summary>
-    /// Vanemas versioonis hoiti API võtit failis appsettings.json.
-    /// Koomeerime selle andmebaasi, kui failis on reaalne võti ja
-    /// andmebaas on tühi.
-    /// </summary>
-    private void MigrateApiKeyFromConfig()
-    {
-        if (!string.IsNullOrWhiteSpace(_settings.GeminiApiKey)) return;
-        var config = AppSettings.Load();
-        if (!config.HasApiKey) return;
-        _settings.GeminiApiKey = config.Gemini.ApiKey.Trim();
-        _repository.SaveSettings(_settings);
     }
 
     public ProjectGroup? SelectedGroup
@@ -674,7 +662,7 @@ public sealed class MainViewModel : ViewModelBase
         {
             var prompt = BuildPrompt(SelectedGroup.ParentTask, feedback);
             using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
-            var service = new TaskGenerationService(httpClient, _settings.GeminiApiKey, _geminiModel);
+            var service = new TaskGenerationService(httpClient, _settings.GeminiApiKey, TaskGenerationService.DefaultModel);
             var tasks = await service.GenerateAsync(prompt);
 
             // Asendame varasemad mustandid uutega. Varem heaks kiidetud

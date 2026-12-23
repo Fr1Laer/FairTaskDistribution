@@ -14,6 +14,12 @@ public sealed class GeminiApiException(int statusCode, string serverMessage)
 
 public sealed class TaskGenerationService(HttpClient httpClient, string apiKey, string model)
 {
+    /// <summary>
+    /// Rakenduse kasutatav ainus Gemini mudel. Mudelit ei seadistata
+    /// käsitsi, see on konstant; väärtus kuvatakse ka seadiste aknas.
+    /// </summary>
+    public const string DefaultModel = "gemini-3.5-flash-lite";
+
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
     public async Task<List<GeneratedTask>> GenerateAsync(string prompt, CancellationToken cancellationToken = default)

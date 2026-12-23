@@ -582,6 +582,11 @@
                             </Grid>
                             <TextBlock Text="{x:Static props:Strings.ApiKeyHint}" Foreground="{DynamicResource MutedBrush}" FontSize="14" TextWrapping="Wrap" Margin="0,8,0,0"/>
                             <TextBlock Text="{x:Static props:Strings.ApiKeyFormatWarning}" Foreground="#B45309" FontSize="14" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding ShowApiKeyFormatWarning, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                            <!-- Mudel on koodis konstant; kuvame selle seadistes ainult teabeks. -->
+                            <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                                <TextBlock Text="{x:Static props:Strings.UsedModelLabel}" Foreground="{DynamicResource MutedBrush}" FontSize="14" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding UsedGeminiModel}" Foreground="{DynamicResource TextBrush}" FontSize="14" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
                             <TextBlock Text="{x:Static props:Strings.ThemeLabel}" Foreground="{DynamicResource TextBrush}" Margin="0,22,0,6" FontSize="18"/>
                             <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="12" Padding="4" HorizontalAlignment="Left">
                                 <StackPanel Orientation="Horizontal">

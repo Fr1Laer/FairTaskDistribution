@@ -297,6 +297,9 @@
   <data name="ApiKeyFormatWarning" xml:space="preserve">
     <value>Hoiatus: see võti meenutab teise teenuse võtit (nt OpenAI). Gemini võti peab olema loodud Google AI Studio saidil.</value>
   </data>
+  <data name="UsedModelLabel" xml:space="preserve">
+    <value>Kasutatav mudel:</value>
+  </data>
   <data name="ThemeLabel" xml:space="preserve">
     <value>Teemavalik</value>
   </data>

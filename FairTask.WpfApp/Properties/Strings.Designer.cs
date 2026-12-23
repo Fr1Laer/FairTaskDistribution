@@ -79,7 +79,7 @@ namespace FairTask.WpfApp.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to API võti on puudulik. Avage appsettings.json ja sisestage oma Google AI Studio võti..
+        ///   Looks up a localized string similar to API võti on puudulik. Avage seaded ja sisestage oma Google AI Studio võti..
         /// </summary>
         public static string ApiKeyMissingStatus {
             get {
@@ -273,6 +273,15 @@ namespace FairTask.WpfApp.Properties {
         public static string ApiKeyFormatWarning {
             get {
                 return ResourceManager.GetString("ApiKeyFormatWarning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Kasutatav mudel:.
+        /// </summary>
+        public static string UsedModelLabel {
+            get {
+                return ResourceManager.GetString("UsedModelLabel", resourceCulture);
             }
         }
         
