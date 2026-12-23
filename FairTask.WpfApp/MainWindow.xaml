@@ -87,6 +87,94 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
+        <Style x:Key="RoundCheckBoxStyle" TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Grid Width="22" Height="22" Background="Transparent">
+                            <Ellipse x:Name="Circle" Stroke="{DynamicResource MutedBrush}" StrokeThickness="2" Fill="Transparent"/>
+                            <Path x:Name="Check" Data="M 6,11 L 9.5,14.5 L 16,7" Stroke="White" StrokeThickness="2.2"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  Visibility="Collapsed" Margin="1"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Circle" Property="Fill" Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="Circle" Property="Stroke" Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Circle" Property="Stroke" Value="{StaticResource AccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ThemedComboBoxItemStyle" TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="7" Padding="10,7">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#263278ED"/>
+                                <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#263278ED"/>
+                                <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ThemedComboBoxStyle" TargetType="ComboBox">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="ItemContainerStyle" Value="{StaticResource ThemedComboBoxItemStyle}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton Focusable="False" ClickMode="Press"
+                                          IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="9" Padding="10,0">
+                                            <TextBlock Text="▾" Foreground="{DynamicResource MutedBrush}" FontSize="12"
+                                                       HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" Margin="10,0,26,0"
+                                              VerticalAlignment="Center" HorizontalAlignment="Left" IsHitTestVisible="False"/>
+                            <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True"
+                                   Focusable="False" PopupAnimation="Fade">
+                                <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                        BorderThickness="1" CornerRadius="10" Padding="4" Margin="0,4,0,0"
+                                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <ScrollViewer MaxHeight="200" VerticalScrollBarVisibility="Auto">
+                                        <ItemsPresenter/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style x:Key="InputStyle" TargetType="TextBox">
             <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
@@ -253,12 +341,13 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
                     <Grid Grid.Row="0">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <StackPanel Margin="0,0,16,0">
                             <TextBlock Text="{Binding CurrentGroupTitle}" Foreground="{DynamicResource TextBrush}" FontSize="28" FontWeight="SemiBold"/>
                             <TextBlock Text="{x:Static props:Strings.GroupSubtitle}" Foreground="{DynamicResource MutedBrush}" Margin="0,6,0,0" FontSize="16" TextWrapping="Wrap"/>
                         </StackPanel>
-                        <Button Grid.Column="1" Content="{x:Static props:Strings.CreateGroupTaskButton}" Command="{Binding OpenTaskComposerCommand}" Background="{StaticResource AccentBrush}" Foreground="White" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="17,11" FontSize="16"/>
+                        <Button Grid.Column="1" Content="{x:Static props:Strings.AddTaskButton}" Command="{Binding OpenNewTaskCommand}" ToolTip="{x:Static props:Strings.AddTaskTooltip}" VerticalAlignment="Center" Padding="14,10" FontSize="14" Margin="0,0,8,0"/>
+                        <Button Grid.Column="2" Content="{x:Static props:Strings.CreateGroupTaskButton}" Command="{Binding OpenTaskComposerCommand}" Background="{StaticResource AccentBrush}" Foreground="White" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="17,11" FontSize="16"/>
                     </Grid>
 
                     <Grid Grid.Row="1" Margin="0,30,0,0">
@@ -407,10 +496,12 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
                             <TextBlock Text="{x:Static props:Strings.GeneratedTasksTitle}" Foreground="{DynamicResource TextBrush}" FontSize="24" FontWeight="SemiBold"/>
                             <TextBlock Grid.Row="1" Text="{Binding GenerationStatus}" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,8,0,0" FontSize="16"/>
-                            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,8,0" Margin="0,14,0,0"
+                            <TextBlock Grid.Row="2" Text="{x:Static props:Strings.EmptyGeneratedHint}" Foreground="{DynamicResource MutedBrush}" Margin="0,14,0,0" FontSize="16" Visibility="{Binding HasGeneratedTasks, Converter={StaticResource InverseBooleanToVisibilityConverter}}"/>
+                            <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,8,0" Margin="0,14,0,0"
                                           MaxHeight="{Binding ActualHeight, ElementName=GenerationOverlayArea, Converter={StaticResource ScrollAreaHeightConverter}, ConverterParameter=260}"
                                           Visibility="{Binding HasGeneratedTasks, Converter={StaticResource BooleanToVisibilityConverter}}">
                                 <ItemsControl ItemsSource="{Binding GeneratedTasks}">
@@ -423,27 +514,29 @@
                                                         <ColumnDefinition Width="*"/>
                                                         <ColumnDefinition Width="120"/>
                                                         <ColumnDefinition Width="70"/>
+                                                        <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <CheckBox IsChecked="{Binding IsSelected}" VerticalAlignment="Top" Margin="0,4,12,0" Foreground="{DynamicResource TextBrush}"/>
+                                                    <CheckBox IsChecked="{Binding IsSelected}" Style="{StaticResource RoundCheckBoxStyle}" VerticalAlignment="Top" Margin="0,6,12,0"/>
                                                     <StackPanel Grid.Column="1">
                                                         <TextBox Style="{StaticResource InputStyle}" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" FontSize="15" Padding="8,6"/>
-                                                        <TextBox Style="{StaticResource InputStyle}" Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" FontSize="13" Padding="8,6" Margin="0,6,0,0" Height="62" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"/>
+                                                        <TextBox Style="{StaticResource InputStyle}" Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" FontSize="14" Padding="8,6" Margin="0,6,0,0" Height="62" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"/>
                                                     </StackPanel>
-                                                    <ComboBox Grid.Column="2" ItemsSource="{x:Static vm:GeneratedTaskRowViewModel.DifficultyOptions}" SelectedItem="{Binding Difficulty}" Margin="10,4,0,0" FontSize="14" Height="32"/>
+                                                    <ComboBox Grid.Column="2" ItemsSource="{x:Static vm:GeneratedTaskRowViewModel.DifficultyOptions}" SelectedItem="{Binding Difficulty}" Style="{StaticResource ThemedComboBoxStyle}" Margin="10,4,0,0"/>
                                                     <TextBox Grid.Column="3" Style="{StaticResource InputStyle}" Text="{Binding HoursText, UpdateSourceTrigger=PropertyChanged}" FontSize="14" Padding="6,5" Margin="8,4,0,0" HorizontalContentAlignment="Center"/>
+                                                    <Button Grid.Column="4" Content="✕" Command="{Binding DeleteCommand}" ToolTip="{x:Static props:Strings.DeleteGeneratedTaskTooltip}" Background="Transparent" Foreground="{DynamicResource MutedBrush}" FontSize="14" Padding="6,5" Margin="6,4,0,0" VerticalAlignment="Top"/>
                                                 </Grid>
                                             </Border>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </ScrollViewer>
-                            <Grid Grid.Row="3" Margin="0,6,0,0"
+                            <Grid Grid.Row="4" Margin="0,6,0,0"
                                   Visibility="{Binding HasGeneratedTasks, Converter={StaticResource BooleanToVisibilityConverter}}">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <TextBox Style="{StaticResource InputStyle}" Text="{Binding RegenerationFeedback, UpdateSourceTrigger=PropertyChanged}" ToolTip="{x:Static props:Strings.FeedbackLabel}" FontSize="14"/>
                                 <Button Grid.Column="1" Content="{x:Static props:Strings.RegenerateButton}" Command="{Binding RegenerateTasksCommand}" Margin="8,0,0,0" FontSize="14"/>
                             </Grid>
-                            <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                            <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
                                 <Button Content="{x:Static props:Strings.CancelButton}" Command="{Binding CloseGenerationCommand}" Margin="0,0,8,0" FontSize="16"/>
                                 <Button Content="{x:Static props:Strings.AcceptTasksButton}" Command="{Binding AcceptGeneratedTasksCommand}" Background="{StaticResource AccentBrush}" Foreground="White" FontSize="16"/>
                             </StackPanel>
@@ -505,37 +598,55 @@
                 </Grid>
 
                 <Grid x:Name="TaskDetailsArea" Grid.ColumnSpan="2" Background="#66000000" Visibility="{Binding IsTaskDetailsOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <Border Width="460" Background="{DynamicResource PanelBrush}" CornerRadius="18" Padding="28" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Border Width="480" Background="{DynamicResource PanelBrush}" CornerRadius="18" Padding="28" HorizontalAlignment="Center" VerticalAlignment="Center">
                         <StackPanel>
-                            <TextBlock Text="{Binding TaskDetails.Name}" Foreground="{DynamicResource TextBrush}" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                                <TextBlock Text="{Binding TaskDetails.Difficulty}" Foreground="{StaticResource AccentBrush}" FontSize="18" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding TaskDetails.EstimatedHours, Converter={StaticResource HoursFormatConverter}}" Foreground="{DynamicResource MutedBrush}" FontSize="18" Margin="14,0,0,0"/>
+                            <!-- Pealkiri nähtav ainult uue ülesande režiimis; olemasolevat
+                                 ülesannet redigeerime otse väljade kaudu. -->
+                            <TextBlock Text="{x:Static props:Strings.NewSubtaskTitle}" Foreground="{DynamicResource TextBrush}" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,14" Visibility="{Binding IsNewTaskMode, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                            <TextBlock Text="{x:Static props:Strings.TaskNameLabel}" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,6" FontSize="18"/>
+                            <TextBox Style="{StaticResource InputStyle}" Text="{Binding TaskEditName, UpdateSourceTrigger=PropertyChanged}" FontSize="18"/>
+                            <Grid Margin="0,17,0,0">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="180"/></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{x:Static props:Strings.DifficultyLabel}" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,6" FontSize="18"/>
+                                    <ComboBox ItemsSource="{x:Static vm:GeneratedTaskRowViewModel.DifficultyOptions}" SelectedItem="{Binding TaskEditDifficulty}" Style="{StaticResource ThemedComboBoxStyle}" FontSize="16"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                    <TextBlock Text="{x:Static props:Strings.HoursLabel}" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,6" FontSize="18"/>
+                                    <TextBox Style="{StaticResource InputStyle}" Text="{Binding TaskEditHoursText, UpdateSourceTrigger=PropertyChanged}" FontSize="16" HorizontalContentAlignment="Center"/>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="{x:Static props:Strings.TaskDescriptionLabel}" Foreground="{DynamicResource TextBrush}" Margin="0,17,0,6" FontSize="18"/>
+                            <TextBox Style="{StaticResource InputStyle}" Text="{Binding TaskEditDescription, UpdateSourceTrigger=PropertyChanged}" Height="110" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" FontSize="16"/>
+                            <!-- Staatus ja täitja kuvatakse ainult olemasoleva ülesande
+                                 puhul; staadiuminuppu klõpsates saab staadiumit
+                                 vahetada ka sellest aknast. -->
+                            <StackPanel Orientation="Horizontal" Margin="0,16,0,0" Visibility="{Binding IsNewTaskMode, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
+                                <StackPanel Orientation="Horizontal" DataContext="{Binding TaskDetails}">
+                                    <TextBlock Text="{x:Static props:Strings.StatusLabel}" Foreground="{DynamicResource MutedBrush}" FontSize="16" VerticalAlignment="Center"/>
+                                    <Border Style="{StaticResource StatusBadgeStyle}" CornerRadius="8" Padding="10,4" Margin="10,0,0,0" Cursor="Hand" VerticalAlignment="Center" MouseLeftButtonUp="TaskStatusBadgeClick" ToolTip="{x:Static props:Strings.CycleStatusTooltip}">
+                                        <TextBlock Text="{Binding Status}" FontSize="14" FontWeight="SemiBold"/>
+                                    </Border>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="24,0,0,0" DataContext="{Binding TaskDetails}">
+                                    <TextBlock Text="{x:Static props:Strings.AssigneeLabel}" Foreground="{DynamicResource MutedBrush}" FontSize="16" VerticalAlignment="Center"/>
+                                    <TextBlock FontSize="16" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" Margin="10,0,0,0">
+                                        <TextBlock.Text>
+                                            <MultiBinding Converter="{StaticResource AssignedMemberNameConverter}">
+                                                <Binding Path="AssignedMemberId"/>
+                                                <Binding Path="DataContext.SelectedGroup.Members" RelativeSource="{RelativeSource AncestorType=Window}"/>
+                                            </MultiBinding>
+                                        </TextBlock.Text>
+                                    </TextBlock>
+                                </StackPanel>
                             </StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,14,0,0" DataContext="{Binding TaskDetails}">
-                                <TextBlock Text="{x:Static props:Strings.StatusLabel}" Foreground="{DynamicResource MutedBrush}" FontSize="16" VerticalAlignment="Center"/>
-                                <Border Style="{StaticResource StatusBadgeStyle}" CornerRadius="8" Padding="10,4" Margin="10,0,0,0" Cursor="Hand" VerticalAlignment="Center" MouseLeftButtonUp="TaskStatusBadgeClick" ToolTip="{x:Static props:Strings.CycleStatusTooltip}">
-                                    <TextBlock Text="{Binding Status}" FontSize="14" FontWeight="SemiBold"/>
-                                </Border>
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0" DataContext="{Binding TaskDetails}">
-                                <TextBlock Text="{x:Static props:Strings.AssigneeLabel}" Foreground="{DynamicResource MutedBrush}" FontSize="16" VerticalAlignment="Center"/>
-                                <TextBlock FontSize="16" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" Margin="10,0,0,0">
-                                    <TextBlock.Text>
-                                        <MultiBinding Converter="{StaticResource AssignedMemberNameConverter}">
-                                            <Binding Path="AssignedMemberId"/>
-                                            <Binding Path="DataContext.SelectedGroup.Members" RelativeSource="{RelativeSource AncestorType=Window}"/>
-                                        </MultiBinding>
-                                    </TextBlock.Text>
-                                </TextBlock>
-                            </StackPanel>
-                            <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,16,0,14"/>
-                            <ScrollViewer MaxHeight="{Binding ActualHeight, ElementName=TaskDetailsArea, Converter={StaticResource ScrollAreaHeightConverter}, ConverterParameter=220}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                                <TextBlock Text="{Binding TaskDetails.Description}" Foreground="{DynamicResource TextBrush}" FontSize="18" TextWrapping="Wrap"/>
-                            </ScrollViewer>
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
-                                <Button Content="{x:Static props:Strings.CloseButton}" Command="{Binding CloseTaskDetailsCommand}" Background="{StaticResource AccentBrush}" Foreground="White" FontSize="16" Padding="22,10"/>
-                            </StackPanel>
+                            <Grid Margin="0,22,0,0">
+                                <Button Content="{x:Static props:Strings.DeleteButton}" Command="{Binding DeleteCurrentTaskCommand}" HorizontalAlignment="Left" Foreground="#E14B4B" FontSize="16" Visibility="{Binding IsNewTaskMode, Converter={StaticResource InverseBooleanToVisibilityConverter}}"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Content="{x:Static props:Strings.CancelButton}" Command="{Binding CloseTaskDetailsCommand}" Margin="0,0,8,0" FontSize="16"/>
+                                    <Button Content="{x:Static props:Strings.SaveButton}" Command="{Binding SaveTaskDetailsCommand}" Background="{StaticResource AccentBrush}" Foreground="White" FontSize="16"/>
+                                </StackPanel>
+                            </Grid>
                         </StackPanel>
                     </Border>
                 </Grid>

@@ -31,6 +31,11 @@ public sealed class MainViewModel : ViewModelBase
     private bool _isGenerationOverlayOpen;
     private ProjectTask? _taskDetails;
     private bool _isTaskDetailsOpen;
+    private bool _isNewTaskMode;
+    private string _taskEditName = string.Empty;
+    private string _taskEditDescription = string.Empty;
+    private TaskDifficulty _taskEditDifficulty = TaskDifficulty.Medium;
+    private string _taskEditHoursText = "1";
     private bool _isGenerating;
     private string _generationStatus = string.Empty;
     private string _regenerationFeedback = string.Empty;
@@ -44,6 +49,12 @@ public sealed class MainViewModel : ViewModelBase
     private int _settingsThemeIndex;
 
     public ObservableCollection<ProjectGroup> Groups { get; } = [];
+
+    /// <summary>
+    /// Generatsiooni akna read: valitud rühma heakskiitmata mustandid.
+    /// Kuna mustandid on salvestatud andmebaasis, taastatakse nimekiri
+    /// ka pärast rakenduse taaskäivitamist.
+    /// </summary>
     public ObservableCollection<GeneratedTaskRowViewModel> GeneratedTasks { get; } = [];
 
     private readonly FairTaskRepository _repository;
@@ -81,14 +92,31 @@ public sealed class MainViewModel : ViewModelBase
     }
 
     /// <summary>
+    /// Jaotab ainult uued (veel määramata) ülesanded, jättes varasemad
+    /// määramised puutmatuks. Kasutame seda peale genereeritud
+    /// ülesannete heakskiitmist, et olemasolev jaotus ei muutuks.
+    /// </summary>
+    private void DistributeNewAndNotify(ProjectGroup? group)
+    {
+        if (group is null) return;
+        var result = TaskDistributor.DistributeNew(group);
+        if (result.UnassignedCount > 0) IsDistributionNoticeOpen = true;
+        RefreshTaskFilter();
+    }
+
+    /// <summary>
     /// Rakendab liigfiltrí praeguse rühma ülesannete nimekiri vaatele.
+    /// Ka mustandid (IsDraft) kuvatakse nimekirjas tavaliste
+    /// ülesannetena — neid saab siin redigeerida, kuid jaotamine
+    /// jätab need kuni heakskiidini vahele.
     /// </summary>
     private void RefreshTaskFilter()
     {
         if (SelectedGroup is null) return;
         var view = CollectionViewSource.GetDefaultView(SelectedGroup.Tasks);
         var filter = FilteredMember;
-        view.Filter = obj => filter is null || (obj is ProjectTask task && task.AssignedMemberId == filter.Id);
+        view.Filter = obj => obj is ProjectTask task
+            && (filter is null || task.AssignedMemberId == filter.Id);
     }
 
     /// <summary>
@@ -235,6 +263,7 @@ public sealed class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(HasParentTask));
             OnPropertyChanged(nameof(TasksView));
             RefreshTaskFilter();
+            RefreshGeneratedTasks();
         }
     }
 
@@ -306,16 +335,156 @@ public sealed class MainViewModel : ViewModelBase
     public ICommand AcceptGeneratedTasksCommand => new RelayCommand(AcceptGeneratedTasks);
     public ICommand CloseGenerationCommand => new RelayCommand(() => IsGenerationOverlayOpen = false);
     public ICommand CloseTaskDetailsCommand => new RelayCommand(() => IsTaskDetailsOpen = false);
+    public ICommand OpenNewTaskCommand => new RelayCommand(OpenNewTask);
+    public ICommand SaveTaskDetailsCommand => new RelayCommand(SaveTaskDetails);
+    public ICommand DeleteCurrentTaskCommand => new RelayCommand(DeleteCurrentTask);
     public ICommand CloseDistributionNoticeCommand => new RelayCommand(() => IsDistributionNoticeOpen = false);
     public ICommand ClearMemberFilterCommand => new RelayCommand(() => FilteredMember = null);
 
     /// <summary>
-    /// Avab valitud alamsammu üksikasjade akna (topeltklõps nimekirjas).
+    /// Taastab generatsiooni akna read valitud rühma mustanditest.
+    /// Kuna mustandid elavad andmebaasis, töötab see ka pärast
+    /// rakenduse taaskäivitamist.
+    /// </summary>
+    private void RefreshGeneratedTasks()
+    {
+        GeneratedTasks.Clear();
+        if (SelectedGroup is not null)
+        {
+            foreach (var task in SelectedGroup.Tasks.Where(t => t.IsDraft).ToList())
+            {
+                GeneratedTasks.Add(new GeneratedTaskRowViewModel(task, Save, () => DeleteGeneratedTask(task)));
+            }
+        }
+        OnPropertyChanged(nameof(HasGeneratedTasks));
+    }
+
+    /// <summary>
+    /// Eemaldab mustandigeneratsiooni aknast. Mustand kaob täielikult,
+    /// sest ta veel eksisteerib ainult generaatori pakkumise kujul.
+    /// </summary>
+    private void DeleteGeneratedTask(ProjectTask task)
+    {
+        if (SelectedGroup is null || !task.IsDraft) return;
+        SelectedGroup.Tasks.Remove(task);
+        RefreshGeneratedTasks();
+        Save();
+    }
+
+    /// <summary>
+    /// Avab ülesande üksikasjade akna redigeerimisvalmis (topeltklõps
+    /// nimekirjas). Väljad laetakse hetkeseisust, salvestamine toimub
+    /// "Salvesta" nupuga; "Tühista" ei muuda midagi.
     /// </summary>
     public void OpenTaskDetails(ProjectTask task)
     {
         TaskDetails = task;
+        _isNewTaskMode = false;
+        OnPropertyChanged(nameof(IsNewTaskMode));
+        _taskEditName = task.Name;
+        _taskEditDescription = task.Description;
+        _taskEditDifficulty = task.Difficulty ?? TaskDifficulty.Medium;
+        _taskEditHoursText = task.EstimatedHours.ToString();
+        OnPropertyChanged(nameof(TaskEditName));
+        OnPropertyChanged(nameof(TaskEditDescription));
+        OnPropertyChanged(nameof(TaskEditDifficulty));
+        OnPropertyChanged(nameof(TaskEditHoursText));
         IsTaskDetailsOpen = true;
+    }
+
+    /// <summary>
+    /// Avab sama akna uue, käsisisestatava ülesande jaoks. Ülesanne
+    /// lisatakse rühma ja jagatakse liikmete vahel samale loogikale
+    /// (LPT) nagu genereeritud ülesandedki.
+    /// </summary>
+    public void OpenNewTask()
+    {
+        if (SelectedGroup is null) return;
+        TaskDetails = null;
+        _isNewTaskMode = true;
+        OnPropertyChanged(nameof(IsNewTaskMode));
+        _taskEditName = string.Empty;
+        _taskEditDescription = string.Empty;
+        _taskEditDifficulty = TaskDifficulty.Medium;
+        _taskEditHoursText = "1";
+        OnPropertyChanged(nameof(TaskEditName));
+        OnPropertyChanged(nameof(TaskEditDescription));
+        OnPropertyChanged(nameof(TaskEditDifficulty));
+        OnPropertyChanged(nameof(TaskEditHoursText));
+        IsTaskDetailsOpen = true;
+    }
+
+    public bool IsNewTaskMode => _isNewTaskMode;
+    public string TaskEditName { get => _taskEditName; set { _taskEditName = value; OnPropertyChanged(); } }
+    public string TaskEditDescription { get => _taskEditDescription; set { _taskEditDescription = value; OnPropertyChanged(); } }
+    public TaskDifficulty TaskEditDifficulty { get => _taskEditDifficulty; set { _taskEditDifficulty = value; OnPropertyChanged(); } }
+    public string TaskEditHoursText { get => _taskEditHoursText; set { _taskEditHoursText = value; OnPropertyChanged(); } }
+
+    /// <summary>
+    /// Salvestab üksikasjade akna sisu. Uue ülesande korral lisame ta
+    /// rühma ja jagame alles määramata jäänud ülesanded edasi;
+    /// olemasoleva ülesande korral ei puuduta olemasolevaid
+    /// määramisi (variant A), kuid veel määramata ülesanded
+    /// jagatakse kohe.
+    /// </summary>
+    private void SaveTaskDetails()
+    {
+        if (SelectedGroup is null) return;
+        var name = TaskEditName.Trim();
+        if (string.IsNullOrWhiteSpace(name)) return;
+        var hours = int.TryParse(TaskEditHoursText.Trim(), out var parsed) && parsed > 0 ? parsed : 1;
+
+        if (_isNewTaskMode)
+        {
+            SelectedGroup.Tasks.Add(new ProjectTask
+            {
+                Name = name,
+                Description = TaskEditDescription.Trim(),
+                Difficulty = TaskEditDifficulty,
+                EstimatedHours = hours
+            });
+            DistributeNewAndNotify(SelectedGroup);
+            Save();
+        }
+        else if (TaskDetails is { } task)
+        {
+            task.Name = name;
+            task.Description = TaskEditDescription.Trim();
+            task.Difficulty = TaskEditDifficulty;
+            task.EstimatedHours = hours;
+            Save();
+            // Variant A: veel määramata ülesanded jagame ära;
+            // olemasolevaid määramisi ei puuduta.
+            if (task.AssignedMemberId is null && !task.IsDraft)
+            {
+                DistributeNewAndNotify(SelectedGroup);
+            }
+            else
+            {
+                RefreshTaskFilter();
+            }
+        }
+        IsTaskDetailsOpen = false;
+    }
+
+    /// <summary>
+    /// Kustutab redigeeritava ülesande kinnitushüpikakna kaudu.
+    /// </summary>
+    private void DeleteCurrentTask()
+    {
+        if (_isNewTaskMode || TaskDetails is null || SelectedGroup is null) return;
+        var task = TaskDetails;
+        DeleteConfirmText = string.Format(Strings.DeleteTaskConfirm, task.Name);
+        _pendingDeleteAction = () =>
+        {
+            SelectedGroup.Tasks.Remove(task);
+            RefreshGeneratedTasks();
+            Save();
+        };
+        // Kinnitushüpikaken kuvatakse pärast üksikasjade akna sulgemist,
+        // et kaks alakesta ei kattuks.
+        IsTaskDetailsOpen = false;
+        IsDeleteConfirmOpen = true;
     }
     public ICommand ConfirmDeleteCommand => new RelayCommand(ConfirmDelete);
     public ICommand CancelDeleteCommand => new RelayCommand(CancelDelete);
@@ -415,8 +584,18 @@ public sealed class MainViewModel : ViewModelBase
         DeleteConfirmText = string.Format(Strings.DeleteParentConfirm, parent.Name);
         _pendingDeleteAction = () =>
         {
-            if (SelectedGroup is not null) SelectedGroup.ParentTask = null;
+            if (SelectedGroup is not null)
+            {
+                SelectedGroup.ParentTask = null;
+                // Kuna mustandid on seotud peamise ülesande genereerimisega,
+                // kaotame ka veel heakskiitmata mustandid.
+                foreach (var draft in SelectedGroup.Tasks.Where(t => t.IsDraft).ToList())
+                {
+                    SelectedGroup.Tasks.Remove(draft);
+                }
+            }
             OnPropertyChanged(nameof(HasParentTask));
+            RefreshGeneratedTasks();
         };
         IsDeleteConfirmOpen = true;
     }
@@ -460,16 +639,21 @@ public sealed class MainViewModel : ViewModelBase
     private void AcceptGeneratedTasks()
     {
         if (SelectedGroup is null) return;
-        foreach (var row in GeneratedTasks.Where(row => row.IsSelected))
+        foreach (var row in GeneratedTasks.Where(row => row.IsSelected).ToList())
         {
-            SelectedGroup.Tasks.Add(row.ToProjectTask());
+            row.Task.Name = row.Task.Name.Trim();
+            row.Task.Description = row.Task.Description.Trim();
+            // Heakskiit muudab mustandi päris ülesandeks; äravalimata
+            // mustandid jäävad nimekirja ja ootavad hilisemat otsust.
+            row.Task.IsDraft = false;
         }
-        GeneratedTasks.Clear();
-        OnPropertyChanged(nameof(HasGeneratedTasks));
         RegenerationFeedback = string.Empty;
         IsGenerationOverlayOpen = false;
-        DistributeAndNotify(SelectedGroup);
+        // Variant A: jaotame ainult uued ülesanded, varasemaid
+        // määramisi mitte puudutades.
+        DistributeNewAndNotify(SelectedGroup);
         Save();
+        RefreshGeneratedTasks();
     }
 
     private async void StartGeneration(string? feedback)
@@ -493,11 +677,25 @@ public sealed class MainViewModel : ViewModelBase
             var service = new TaskGenerationService(httpClient, _settings.GeminiApiKey, _geminiModel);
             var tasks = await service.GenerateAsync(prompt);
 
-            GeneratedTasks.Clear();
+            // Asendame varasemad mustandid uutega. Varem heaks kiidetud
+            // ülesandeid (IsDraft = false) see ei puuduta.
+            foreach (var old in SelectedGroup.Tasks.Where(t => t.IsDraft).ToList())
+            {
+                SelectedGroup.Tasks.Remove(old);
+            }
             foreach (var task in tasks)
             {
-                GeneratedTasks.Add(new GeneratedTaskRowViewModel(task));
+                SelectedGroup.Tasks.Add(new ProjectTask
+                {
+                    Name = task.Name.Trim(),
+                    Description = task.Description.Trim(),
+                    Difficulty = task.Difficulty,
+                    EstimatedHours = task.EstimatedHours > 0 ? task.EstimatedHours : 1,
+                    IsDraft = true
+                });
             }
+            Save();
+            RefreshGeneratedTasks();
             GenerationStatus = string.Empty;
             OnPropertyChanged(nameof(HasGeneratedTasks));
         }
