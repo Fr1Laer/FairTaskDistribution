@@ -36,6 +36,12 @@ public sealed class MainViewModel : ViewModelBase
     private string _regenerationFeedback = string.Empty;
     private bool _isDistributionNoticeOpen;
     private GroupMember? _filteredMember;
+    private readonly UserSettings _settings;
+    private readonly string _geminiModel;
+    private string _settingsApiKeyInput = string.Empty;
+    private bool _isApiKeyVisible;
+    private bool _isSettingsOpen;
+    private int _settingsThemeIndex;
 
     public ObservableCollection<ProjectGroup> Groups { get; } = [];
     public ObservableCollection<GeneratedTaskRowViewModel> GeneratedTasks { get; } = [];
@@ -50,6 +56,9 @@ public sealed class MainViewModel : ViewModelBase
             Groups.Add(group);
         }
         SelectedGroup = Groups.FirstOrDefault();
+        _settings = _repository.LoadSettings();
+        _geminiModel = AppSettings.Load().Gemini.Model;
+        MigrateApiKeyFromConfig();
     }
 
     /// <summary>
@@ -101,6 +110,110 @@ public sealed class MainViewModel : ViewModelBase
             _ => TaskStatus.NotStarted
         };
         Save();
+    }
+
+    /// <summary>
+    /// Teema eelistus, mis rakendatakse rakenduse käivitamisel.
+    /// </summary>
+    public bool DefaultDarkTheme => _settings.DefaultDarkTheme;
+
+    /// <summary>
+    /// Tekitatakse, kui kasutaja valis teema, mis rakendatakse kohe.
+    /// </summary>
+    public event Action<bool>? ThemeChanged;
+
+    public bool IsSettingsOpen { get => _isSettingsOpen; set { _isSettingsOpen = value; OnPropertyChanged(); } }
+
+    /// <summary>API võti redigeerimisväljas seadistuste dialoogis.</summary>
+    public string SettingsApiKeyInput
+    {
+        get => _settingsApiKeyInput;
+        set
+        {
+            _settingsApiKeyInput = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(ShowApiKeyFormatWarning));
+        }
+    }
+
+    /// <summary>
+    /// Gemini võtmed algavad kas "AIza" (vana vorming) või "AQ."
+    /// (uus vorming). Hoiatame ainult siis, kui sisend meenutab
+    /// tunnistatud teise teenuse võtit (nt OpenAI "sk-"), et vältida
+    /// valehäireid Google'i pätevate võtmete jaoks.
+    /// </summary>
+    public bool ShowApiKeyFormatWarning
+    {
+        get
+        {
+            var key = SettingsApiKeyInput?.Trim() ?? string.Empty;
+            if (key.Length == 0) return false;
+            // Google Gemini: vana "AIza..." või uus "AQ...."
+            if (key.StartsWith("AIza", StringComparison.Ordinal) ||
+                key.StartsWith("AQ.", StringComparison.Ordinal)) return false;
+            // Teiste teenuste pakkuja äratuntavad vormingud.
+            return key.StartsWith("sk-", StringComparison.Ordinal)
+                || key.StartsWith("ghp_", StringComparison.Ordinal)
+                || key.StartsWith("github_pat_", StringComparison.Ordinal)
+                || key.StartsWith("xox", StringComparison.Ordinal);
+        }
+    }
+
+    public bool IsApiKeyVisible { get => _isApiKeyVisible; set { _isApiKeyVisible = value; OnPropertyChanged(); } }
+
+    /// <summary>Teemavaliku indeks seadistuste dialoogis: 0 = hele, 1 = tume.</summary>
+    public int SettingsThemeIndex
+    {
+        get => _settingsThemeIndex;
+        set { _settingsThemeIndex = value; OnPropertyChanged(); }
+    }
+
+    public ICommand OpenSettingsCommand => new RelayCommand(OpenSettings);
+    public ICommand CloseSettingsCommand => new RelayCommand(() => IsSettingsOpen = false);
+    public ICommand SaveSettingsCommand => new RelayCommand(SaveSettings);
+
+    private void OpenSettings()
+    {
+        SettingsApiKeyInput = _settings.GeminiApiKey;
+        SettingsThemeIndex = _settings.DefaultDarkTheme ? 1 : 0;
+        IsApiKeyVisible = false;
+        IsSettingsOpen = true;
+    }
+
+    private void SaveSettings()
+    {
+        _settings.GeminiApiKey = SettingsApiKeyInput.Trim();
+        var dark = SettingsThemeIndex == 1;
+        _settings.DefaultDarkTheme = dark;
+        _repository.SaveSettings(_settings);
+        IsSettingsOpen = false;
+        ThemeChanged?.Invoke(dark);
+    }
+
+    /// <summary>
+    /// Salvestab teema eelistuse andmebaasi. Kasutame seda nii
+    /// pealkirja teema nupust kui ka seadistuste dialoogist.
+    /// </summary>
+    public void SaveThemePreference(bool dark)
+    {
+        if (_settings.DefaultDarkTheme == dark) return;
+        _settings.DefaultDarkTheme = dark;
+        _repository.SaveSettings(_settings);
+        ThemeChanged?.Invoke(dark);
+    }
+
+    /// <summary>
+    /// Vanemas versioonis hoiti API võtit failis appsettings.json.
+    /// Koomeerime selle andmebaasi, kui failis on reaalne võti ja
+    /// andmebaas on tühi.
+    /// </summary>
+    private void MigrateApiKeyFromConfig()
+    {
+        if (!string.IsNullOrWhiteSpace(_settings.GeminiApiKey)) return;
+        var config = AppSettings.Load();
+        if (!config.HasApiKey) return;
+        _settings.GeminiApiKey = config.Gemini.ApiKey.Trim();
+        _repository.SaveSettings(_settings);
     }
 
     public ProjectGroup? SelectedGroup
@@ -363,8 +476,7 @@ public sealed class MainViewModel : ViewModelBase
     {
         if (IsGenerating || SelectedGroup?.ParentTask is null) return;
 
-        var settings = AppSettings.Load();
-        if (!settings.HasApiKey)
+        if (string.IsNullOrWhiteSpace(_settings.GeminiApiKey))
         {
             GenerationStatus = Strings.ApiKeyMissingStatus;
             IsGenerationOverlayOpen = true;
@@ -378,7 +490,7 @@ public sealed class MainViewModel : ViewModelBase
         {
             var prompt = BuildPrompt(SelectedGroup.ParentTask, feedback);
             using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
-            var service = new TaskGenerationService(httpClient, settings.Gemini.ApiKey, settings.Gemini.Model);
+            var service = new TaskGenerationService(httpClient, _settings.GeminiApiKey, _geminiModel);
             var tasks = await service.GenerateAsync(prompt);
 
             GeneratedTasks.Clear();
