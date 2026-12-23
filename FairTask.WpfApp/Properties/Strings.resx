@@ -271,9 +271,39 @@
     <value>Genereerib ülesandeid...</value>
   </data>
   <data name="ApiKeyMissingStatus" xml:space="preserve">
-    <value>API võti on puudulik. Avage appsettings.json ja sisestage oma Google AI Studio võti.</value>
+    <value>API võti on puudulik. Avage seaded (ratas vasakus allservas) ja sisestage oma Google AI Studio võti.</value>
   </data>
   <data name="GenerationFailedStatus" xml:space="preserve">
     <value>Genereerimine ebaõnnestus. Kontrollige võtit ja proovige uuesti.</value>
+  </data>
+  <data name="SettingsTooltip" xml:space="preserve">
+    <value>Seaded</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Seaded</value>
+  </data>
+  <data name="ApiKeyLabel" xml:space="preserve">
+    <value>Gemini API võti</value>
+  </data>
+  <data name="ApiKeyHint" xml:space="preserve">
+    <value>Looge võti Google AI Studio saidil ja kopeerige see siia.</value>
+  </data>
+  <data name="ShowApiKeyButton" xml:space="preserve">
+    <value>Näita</value>
+  </data>
+  <data name="HideApiKeyButton" xml:space="preserve">
+    <value>Peida</value>
+  </data>
+  <data name="ApiKeyFormatWarning" xml:space="preserve">
+    <value>Hoiatus: see võti meenutab teise teenuse võtit (nt OpenAI). Gemini võti peab olema loodud Google AI Studio saidil.</value>
+  </data>
+  <data name="ThemeLabel" xml:space="preserve">
+    <value>Teemavalik</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>Hele</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>Tume</value>
   </data>
 </root>

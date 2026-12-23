@@ -214,6 +214,96 @@ namespace FairTask.WpfApp.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Seaded.
+        /// </summary>
+        public static string SettingsTooltip {
+            get {
+                return ResourceManager.GetString("SettingsTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Seaded.
+        /// </summary>
+        public static string SettingsTitle {
+            get {
+                return ResourceManager.GetString("SettingsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Gemini API võti.
+        /// </summary>
+        public static string ApiKeyLabel {
+            get {
+                return ResourceManager.GetString("ApiKeyLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Looge võti Google AI Studio saidil ja kopeerige see siia..
+        /// </summary>
+        public static string ApiKeyHint {
+            get {
+                return ResourceManager.GetString("ApiKeyHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Näita.
+        /// </summary>
+        public static string ShowApiKeyButton {
+            get {
+                return ResourceManager.GetString("ShowApiKeyButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Peida.
+        /// </summary>
+        public static string HideApiKeyButton {
+            get {
+                return ResourceManager.GetString("HideApiKeyButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hoiatus: see võti ei paista olevat Google Gemini võti..
+        /// </summary>
+        public static string ApiKeyFormatWarning {
+            get {
+                return ResourceManager.GetString("ApiKeyFormatWarning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Teemavalik.
+        /// </summary>
+        public static string ThemeLabel {
+            get {
+                return ResourceManager.GetString("ThemeLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hele.
+        /// </summary>
+        public static string ThemeLight {
+            get {
+                return ResourceManager.GetString("ThemeLight", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tume.
+        /// </summary>
+        public static string ThemeDark {
+            get {
+                return ResourceManager.GetString("ThemeDark", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Sulge aken.
         /// </summary>
         public static string CloseTooltip {
