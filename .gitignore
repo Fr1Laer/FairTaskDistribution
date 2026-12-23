@@ -361,5 +361,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
-# Local app configuration containing API keys
-appsettings.json
+
+# Portable release output (contains fairtask.db with API keys)
+dist/
