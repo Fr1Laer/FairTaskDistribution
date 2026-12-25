@@ -401,6 +401,69 @@ namespace FairTask.WpfApp.Properties {
                 return ResourceManager.GetString("DeleteGeneratedTaskTooltip", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Jaga ümber.
+        /// </summary>
+        public static string RedistributeButton {
+            get {
+                return ResourceManager.GetString("RedistributeButton", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Arvutab kõigi mittevalminud ülesannete jaotuse uuesti ja asendab varasemad määramised.
+        /// </summary>
+        public static string RedistributeTooltip {
+            get {
+                return ResourceManager.GetString("RedistributeTooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Ülesannete ümberjagamine.
+        /// </summary>
+        public static string RedistributeConfirmTitle {
+            get {
+                return ResourceManager.GetString("RedistributeConfirmTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Kõik mittevalminud ülesanded jagatakse liikmete vahel uuesti..
+        /// </summary>
+        public static string RedistributeConfirmText {
+            get {
+                return ResourceManager.GetString("RedistributeConfirmText", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Jaga ümber.
+        /// </summary>
+        public static string RedistributeConfirmOk {
+            get {
+                return ResourceManager.GetString("RedistributeConfirmOk", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Koormus mittevalminud ülesannetest: hinnatud tunnid ja skoor.
+        /// </summary>
+        public static string MemberWorkloadTooltip {
+            get {
+                return ResourceManager.GetString("MemberWorkloadTooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} punkti.
+        /// </summary>
+        public static string MemberScoreFormat {
+            get {
+                return ResourceManager.GetString("MemberScoreFormat", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Sulge aken.

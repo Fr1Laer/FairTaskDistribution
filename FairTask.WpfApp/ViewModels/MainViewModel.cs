@@ -26,6 +26,7 @@ public sealed class MainViewModel : ViewModelBase
     private string _parentTaskEditDescription = string.Empty;
     private bool _isDeleteConfirmOpen;
     private string _deleteConfirmText = string.Empty;
+    private bool _isRedistributeConfirmOpen;
     private Action? _pendingDeleteAction;
     /// <summary>Tegevus, mida kinnitushüpikaku "Ei"-nupp täidab, kui
     /// küsimus ei ole puhtalt kustutamine (nt mustandite jätmine vs
@@ -117,7 +118,51 @@ public sealed class MainViewModel : ViewModelBase
         var filter = FilteredMember;
         view.Filter = obj => obj is ProjectTask task
             && (filter is null || task.AssignedMemberId == filter.Id);
+        RefreshMemberWorkloads();
     }
+
+    /// <summary>
+    /// Valueb kõigi liikmete koormusnäidajad (tunnid ja skoor)
+    /// mittevalminud ülesannete põhjal, täpselt nagu jaotusalgorithmki:
+    /// mustandid ja valminud ülesanded ei loe. Seda kutsutakse pärast
+    /// igat jaotust või ülesande muudatust, et näitaja oleks kohe õige.
+    /// </summary>
+    private void RefreshMemberWorkloads()
+    {
+        if (SelectedGroup is null) return;
+        var pending = SelectedGroup.Tasks
+            .Where(t => !t.IsDraft && t.Status != TaskStatus.Completed)
+            .ToList();
+        foreach (var member in SelectedGroup.Members)
+        {
+            var memberTasks = pending.Where(t => t.AssignedMemberId == member.Id).ToList();
+            member.WorkloadHours = memberTasks.Sum(t => t.EstimatedHours);
+            member.WorkloadScore = TaskScoring.GetTotalScore(memberTasks);
+        }
+    }
+
+    /// <summary>
+    /// Jaotab kõik mittevalminud ülesanded algusest peale ümber,
+    /// asendades ka varasemad (ka käsitsi) määramised. Kuna tegu on
+    /// ohtliku tegevusega, küsitakse enne kasutajalt kinnitust.
+    /// </summary>
+    private void RequestRedistribute()
+    {
+        if (SelectedGroup is null) return;
+        IsRedistributeConfirmOpen = true;
+    }
+
+    private void ConfirmRedistribute()
+    {
+        IsRedistributeConfirmOpen = false;
+        if (SelectedGroup is null) return;
+        var result = TaskDistributor.Distribute(SelectedGroup);
+        if (result.UnassignedCount > 0) IsDistributionNoticeOpen = true;
+        RefreshTaskFilter();
+        Save();
+    }
+
+    private void CancelRedistribute() => IsRedistributeConfirmOpen = false;
 
     /// <summary>
     /// Lülitab ülesannete nimekiri filtrí liikme kaupa: sama liikme
@@ -149,6 +194,9 @@ public sealed class MainViewModel : ViewModelBase
             DistributeNewAndNotify(SelectedGroup);
             Save();
         }
+        // Staadium muudab mittevalminud ülesannete hulka, seega
+        // värskendame ka liikmete koormusnäidajaid.
+        RefreshMemberWorkloads();
     }
 
     /// <summary>
@@ -280,6 +328,7 @@ public sealed class MainViewModel : ViewModelBase
     public string ParentTaskEditName { get => _parentTaskEditName; set { _parentTaskEditName = value; OnPropertyChanged(); } }
     public string ParentTaskEditDescription { get => _parentTaskEditDescription; set { _parentTaskEditDescription = value; OnPropertyChanged(); } }
     public bool IsDeleteConfirmOpen { get => _isDeleteConfirmOpen; set { _isDeleteConfirmOpen = value; OnPropertyChanged(); } }
+    public bool IsRedistributeConfirmOpen { get => _isRedistributeConfirmOpen; set { _isRedistributeConfirmOpen = value; OnPropertyChanged(); } }
     public string DeleteConfirmText { get => _deleteConfirmText; set { _deleteConfirmText = value; OnPropertyChanged(); } }
     public bool IsGenerationOverlayOpen { get => _isGenerationOverlayOpen; set { _isGenerationOverlayOpen = value; OnPropertyChanged(); } }
     public bool IsDistributionNoticeOpen { get => _isDistributionNoticeOpen; set { _isDistributionNoticeOpen = value; OnPropertyChanged(); } }
@@ -343,6 +392,9 @@ public sealed class MainViewModel : ViewModelBase
     public ICommand DeleteCurrentTaskCommand => new RelayCommand(DeleteCurrentTask);
     public ICommand AcceptCurrentTaskCommand => new RelayCommand(AcceptCurrentTask);
     public ICommand CloseDistributionNoticeCommand => new RelayCommand(() => IsDistributionNoticeOpen = false);
+    public ICommand RedistributeAllCommand => new RelayCommand(RequestRedistribute);
+    public ICommand ConfirmRedistributeCommand => new RelayCommand(ConfirmRedistribute);
+    public ICommand CancelRedistributeCommand => new RelayCommand(CancelRedistribute);
     public ICommand ClearMemberFilterCommand => new RelayCommand(() => FilteredMember = null);
 
     /// <summary>
@@ -525,6 +577,7 @@ public sealed class MainViewModel : ViewModelBase
         _pendingDeleteAction = () =>
         {
             SelectedGroup.Tasks.Remove(task);
+            RefreshMemberWorkloads();
             RefreshGeneratedTasks();
             Save();
         };

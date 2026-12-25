@@ -21,6 +21,7 @@
         <SolidColorBrush x:Key="AccentBrush" Color="#3278ED"/>
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
         <conv:HoursFormatConverter x:Key="HoursFormatConverter"/>
+        <conv:ScoreFormatConverter x:Key="ScoreFormatConverter"/>
         <conv:ScrollAreaHeightConverter x:Key="ScrollAreaHeightConverter"/>
         <conv:AssignedMemberNameConverter x:Key="AssignedMemberNameConverter"/>
         <conv:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter"/>
@@ -366,11 +367,18 @@
                                         <DataTemplate DataType="{x:Type models:GroupMember}">
                                             <Border Background="Transparent" CornerRadius="10" Padding="12" Margin="0">
                                                 <Grid>
-                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                                     <StackPanel Orientation="Horizontal" Grid.Column="0" Cursor="Hand" MouseLeftButtonUp="MemberRowClick" ToolTip="{x:Static props:Strings.FilterMemberTooltip}">
                                                         <Ellipse Width="26" Height="26" Fill="#B8CCE9"/>
                                                         <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" Margin="10,0,0,0" FontSize="16"/></StackPanel>
-                                                    <Button Grid.Column="1" Style="{StaticResource ItemDeleteButtonStyle}" ToolTip="{x:Static props:Strings.DeleteMemberTooltip}" Command="{Binding DataContext.DeleteMemberCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                                    <!-- Koormus mittevalminud ülesannetest: tunnid ja
+                                                         raskekalduga skoor, mida jaotus tasakaalustab. -->
+                                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0" ToolTip="{x:Static props:Strings.MemberWorkloadTooltip}">
+                                                        <TextBlock Text="{Binding WorkloadHours, Converter={StaticResource HoursFormatConverter}}" Foreground="{DynamicResource MutedBrush}" FontSize="14" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="•" Foreground="{DynamicResource MutedBrush}" FontSize="14" VerticalAlignment="Center" Margin="8,0"/>
+                                                        <TextBlock Text="{Binding WorkloadScore, Converter={StaticResource ScoreFormatConverter}}" Foreground="{DynamicResource MutedBrush}" FontSize="14" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                    <Button Grid.Column="2" Style="{StaticResource ItemDeleteButtonStyle}" ToolTip="{x:Static props:Strings.DeleteMemberTooltip}" Command="{Binding DataContext.DeleteMemberCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
                                                 </Grid>
                                             </Border>
                                         </DataTemplate>
@@ -382,7 +390,11 @@
                         <Border Grid.Column="1" Background="{DynamicResource PanelBrush}" CornerRadius="16" Padding="22" Margin="12,0,0,0">
                             <Grid>
                                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                                <TextBlock Text="{x:Static props:Strings.TaskListHeader}" Foreground="{DynamicResource TextBrush}" FontSize="20" FontWeight="SemiBold"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Static props:Strings.TaskListHeader}" Foreground="{DynamicResource TextBrush}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1" Content="{x:Static props:Strings.RedistributeButton}" Command="{Binding RedistributeAllCommand}" ToolTip="{x:Static props:Strings.RedistributeTooltip}" VerticalAlignment="Center" Padding="13,7" FontSize="14"/>
+                                </Grid>
                                 <Border Grid.Row="1" CornerRadius="8" Background="#263278ED" Padding="10,5" Margin="0,10,0,0" HorizontalAlignment="Left" Visibility="{Binding HasFilteredMember, Converter={StaticResource BooleanToVisibilityConverter}}">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="{x:Static props:Strings.FilterLabel}" Foreground="{DynamicResource MutedBrush}" FontSize="14" VerticalAlignment="Center"/>
@@ -563,6 +575,21 @@
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
                                 <Button Content="{x:Static props:Strings.NoButton}" Command="{Binding CancelDeleteCommand}" Margin="0,0,8,0" FontSize="16"/>
                                 <Button Content="{x:Static props:Strings.DeleteButton}" Command="{Binding ConfirmDeleteCommand}" Background="#E14B4B" Foreground="White" FontSize="16"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Ümberjagamise kinnitus: tegu on ohtliku tegevusega,
+                     sest asendatakse ka varasemad käsitsi määramised. -->
+                <Grid Grid.ColumnSpan="2" Background="#66000000" Visibility="{Binding IsRedistributeConfirmOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <Border Width="420" Background="{DynamicResource PanelBrush}" CornerRadius="18" Padding="28" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <StackPanel>
+                            <TextBlock Text="{x:Static props:Strings.RedistributeConfirmTitle}" Foreground="{DynamicResource TextBrush}" FontSize="24" FontWeight="SemiBold"/>
+                            <TextBlock Text="{x:Static props:Strings.RedistributeConfirmText}" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,8,0,0" FontSize="18"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+                                <Button Content="{x:Static props:Strings.CancelButton}" Command="{Binding CancelRedistributeCommand}" Margin="0,0,8,0" FontSize="16"/>
+                                <Button Content="{x:Static props:Strings.RedistributeConfirmOk}" Command="{Binding ConfirmRedistributeCommand}" Background="{StaticResource AccentBrush}" Foreground="White" FontSize="16"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>

@@ -339,4 +339,25 @@
   <data name="DeleteGeneratedTaskTooltip" xml:space="preserve">
     <value>Eemalda see genereeritud ülesanne</value>
   </data>
+  <data name="RedistributeButton" xml:space="preserve">
+    <value>Jaga ümber</value>
+  </data>
+  <data name="RedistributeTooltip" xml:space="preserve">
+    <value>Arvutab kõigi mittevalminud ülesannete jaotuse uuesti ja asendab varasemad määramised</value>
+  </data>
+  <data name="RedistributeConfirmTitle" xml:space="preserve">
+    <value>Ülesannete ümberjagamine</value>
+  </data>
+  <data name="RedistributeConfirmText" xml:space="preserve">
+    <value>Kõik mittevalminud ülesanded jagatakse liikmete vahel uuesti. Varasemad, kaasa arvatud käsitsi määramised, asendatakse.</value>
+  </data>
+  <data name="RedistributeConfirmOk" xml:space="preserve">
+    <value>Jaga ümber</value>
+  </data>
+  <data name="MemberWorkloadTooltip" xml:space="preserve">
+    <value>Koormus mittevalminud ülesannetest: hinnatud tunnid ja skoor (tunnid korda raskuskaal)</value>
+  </data>
+  <data name="MemberScoreFormat" xml:space="preserve">
+    <value>{0} punkti</value>
+  </data>
 </root>

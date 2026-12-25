@@ -46,14 +46,18 @@ distribution never depends on the AI output.
 - **Manual task creation** — add tasks without AI; they go through the same distribution.
 - **Fair distribution (LPT)**: tasks are scored by `hours × difficulty weight` and
   assigned to the least-loaded member; existing assignments are preserved when only new
-  tasks appear (*selective distribution*).
+  tasks appear (*selective distribution*). A **Jaga ümber** button re-runs the full
+  redistribution at any time (after confirmation), fixing any drift left by
+  step-by-step acceptance.
 - **Draft lifecycle**: generated tasks stay as drafts (not distributed) until confirmed.
   On *Kinnita* you are asked what to do with unselected drafts (keep or delete); kept
   drafts appear in the task list with a *mustand* badge and can be confirmed or deleted
   later from the task details window.
 - **Task editing & deletion** directly from the task details window (double-click a task).
 - **Status tracking**: NotStarted → InProgress → Completed (click the status badge).
-- **Per-member filter** of the task list, assignee display, work-load visibility.
+- **Per-member filter** of the task list and assignee display; each participant row
+  shows the member's current workload — hours and weighted score of their unfinished
+  tasks — so the balance is visible at a glance.
 - **Settings**: Gemini API key (stored in the database, masked input, format warning),
   default theme selection, model shown read-only.
 - **Light / dark theme** applied instantly and remembered between runs.
@@ -348,12 +352,19 @@ difficultyWeight: Easy = 3, Medium = 6, Hard = 8
 Two modes exist:
 
 - `Distribute` — full redistribution: every unfinished, non-draft task is reassigned
-  from zero loads (used when membership changes).
+  from zero loads (used when membership changes, and on demand via the **Jaga ümber**
+  button after confirmation).
 - `DistributeNew` — **selective distribution (variant A)**: only *unassigned* tasks are
   distributed; existing assignments are kept, and current loads are derived from them.
   Used after confirming generated tasks, saving a new manual task, or cycling an
   unassigned task back out of *Completed* (e.g. its assignee was removed from the
   group), so ongoing work is never shuffled and orphans get a new assignee at once.
+
+Because selective distribution never revisits old decisions, an early assignment can
+leave later members overloaded; the **Jaga ümber** button exists exactly for that
+case — it recomputes everything from scratch. To make the balance inspectable, each
+participant row shows the workload metric the algorithm actually optimizes: total
+hours and weighted score of the member's unfinished tasks.
 
 ```mermaid
 flowchart TD
