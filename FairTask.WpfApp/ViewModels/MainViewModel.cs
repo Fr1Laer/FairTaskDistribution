@@ -27,6 +27,10 @@ public sealed class MainViewModel : ViewModelBase
     private bool _isDeleteConfirmOpen;
     private string _deleteConfirmText = string.Empty;
     private Action? _pendingDeleteAction;
+    /// <summary>Tegevus, mida kinnitushüpikaku "Ei"-nupp täidab, kui
+    /// küsimus ei ole puhtalt kustutamine (nt mustandite jätmine vs
+    /// kustutamine). Null tähendab tavapärast tühistamist.</summary>
+    private Action? _pendingCancelAction;
     private bool _isGenerationOverlayOpen;
     private ProjectTask? _taskDetails;
     private bool _isTaskDetailsOpen;
@@ -127,6 +131,9 @@ public sealed class MainViewModel : ViewModelBase
     /// </summary>
     public void CycleTaskStatus(ProjectTask task)
     {
+        // Mustandeid ei jaotata ega kuvata staatumust, kuni kasutaja
+        // need heaks kiidab; seega ei saa staadiumit vahetada.
+        if (task.IsDraft) return;
         task.Status = task.Status switch
         {
             TaskStatus.NotStarted => TaskStatus.InProgress,
@@ -134,6 +141,14 @@ public sealed class MainViewModel : ViewModelBase
             _ => TaskStatus.NotStarted
         };
         Save();
+        // Kui ülesanne väljub Complete-st ja on endiselt määramata (nt
+        // täitja kustutati rühmast), jaotame selle kohe valikuliselt,
+        // et "Määramata" oleks vaid lühiaegne seisund.
+        if (task.Status != TaskStatus.Completed && task.AssignedMemberId is null && !task.IsDraft)
+        {
+            DistributeNewAndNotify(SelectedGroup);
+            Save();
+        }
     }
 
     /// <summary>
@@ -326,6 +341,7 @@ public sealed class MainViewModel : ViewModelBase
     public ICommand OpenNewTaskCommand => new RelayCommand(OpenNewTask);
     public ICommand SaveTaskDetailsCommand => new RelayCommand(SaveTaskDetails);
     public ICommand DeleteCurrentTaskCommand => new RelayCommand(DeleteCurrentTask);
+    public ICommand AcceptCurrentTaskCommand => new RelayCommand(AcceptCurrentTask);
     public ICommand CloseDistributionNoticeCommand => new RelayCommand(() => IsDistributionNoticeOpen = false);
     public ICommand ClearMemberFilterCommand => new RelayCommand(() => FilteredMember = null);
 
@@ -377,6 +393,8 @@ public sealed class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(TaskEditDescription));
         OnPropertyChanged(nameof(TaskEditDifficulty));
         OnPropertyChanged(nameof(TaskEditHoursText));
+        OnPropertyChanged(nameof(IsDraftDetails));
+        OnPropertyChanged(nameof(IsTaskMetaVisible));
         IsTaskDetailsOpen = true;
     }
 
@@ -399,10 +417,51 @@ public sealed class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(TaskEditDescription));
         OnPropertyChanged(nameof(TaskEditDifficulty));
         OnPropertyChanged(nameof(TaskEditHoursText));
+        OnPropertyChanged(nameof(IsDraftDetails));
+        OnPropertyChanged(nameof(IsTaskMetaVisible));
         IsTaskDetailsOpen = true;
     }
 
     public bool IsNewTaskMode => _isNewTaskMode;
+
+    /// <summary>
+    /// True, kui üksikasjade aknas on avatud mustand. Sellisel juhul
+    /// kuvame aknas "Kinnita" nupu (asendades "Salvesta"), mis muudab
+    /// mustandi päris ülesandeks ja jaotab selle.
+    /// </summary>
+    public bool IsDraftDetails => TaskDetails is { IsDraft: true };
+
+    /// <summary>
+    /// Staatus- ja täitjareana on nähtav ainult olemasoleva, kinnitatud
+    /// ülesande korral: uusi ülesandeid veel ei eksisteeri ja mustandeid
+    /// ei kuvata staatumust ega täitjat, kuni need kinnitatakse.
+    /// </summary>
+    public bool IsTaskMetaVisible => !_isNewTaskMode && TaskDetails is not null && !TaskDetails.IsDraft;
+
+    /// <summary>
+    /// Kiidab üksikasjade aknas avatud mustandi heaks: rakendab enne
+    /// väljade muudatused, muudab mustandi päris ülesandeks ja jaotab
+    /// alles määramata ülesanded (variant A).
+    /// </summary>
+    private void AcceptCurrentTask()
+    {
+        if (SelectedGroup is null || TaskDetails is not { IsDraft: true } task) return;
+        var name = TaskEditName.Trim();
+        if (string.IsNullOrWhiteSpace(name)) return;
+        var hours = int.TryParse(TaskEditHoursText.Trim(), out var parsed) && parsed > 0 ? parsed : 1;
+
+        task.Name = name;
+        task.Description = TaskEditDescription.Trim();
+        task.Difficulty = TaskEditDifficulty;
+        task.EstimatedHours = hours;
+        task.IsDraft = false;
+        OnPropertyChanged(nameof(IsDraftDetails));
+        OnPropertyChanged(nameof(IsTaskMetaVisible));
+        Save();
+        DistributeNewAndNotify(SelectedGroup);
+        RefreshGeneratedTasks();
+        IsTaskDetailsOpen = false;
+    }
     public string TaskEditName { get => _taskEditName; set { _taskEditName = value; OnPropertyChanged(); } }
     public string TaskEditDescription { get => _taskEditDescription; set { _taskEditDescription = value; OnPropertyChanged(); } }
     public TaskDifficulty TaskEditDifficulty { get => _taskEditDifficulty; set { _taskEditDifficulty = value; OnPropertyChanged(); } }
@@ -538,6 +597,7 @@ public sealed class MainViewModel : ViewModelBase
     {
         var action = _pendingDeleteAction;
         _pendingDeleteAction = null;
+        _pendingCancelAction = null;
         IsDeleteConfirmOpen = false;
         action?.Invoke();
         Save();
@@ -545,8 +605,17 @@ public sealed class MainViewModel : ViewModelBase
 
     private void CancelDelete()
     {
+        // "Ei"-nupp ei pruugi tähendada lihtsalt tühistamist: kui on
+        // seatud varutegevus (nt mustandite jätmine), täidame selle.
+        var action = _pendingCancelAction;
         _pendingDeleteAction = null;
+        _pendingCancelAction = null;
         IsDeleteConfirmOpen = false;
+        if (action is not null)
+        {
+            action.Invoke();
+            Save();
+        }
     }
 
     private void CreateTemplate()
@@ -627,12 +696,44 @@ public sealed class MainViewModel : ViewModelBase
     private void AcceptGeneratedTasks()
     {
         if (SelectedGroup is null) return;
+        var unselected = GeneratedTasks.Where(row => !row.IsSelected)
+            .Select(row => row.Task).ToList();
+
+        if (unselected.Count > 0)
+        {
+            // Äravalimata mustandid ei tohi "kaugele elu minna": küsime,
+            // kas need kustutada või nimekirja jätta. Jäetud mustandeid
+            // saab hiljem üksikasjade aknas heaks kiita või kustutada.
+            DeleteConfirmText = string.Format(Strings.UnselectedDraftsQuestion, unselected.Count);
+            _pendingDeleteAction = () =>
+            {
+                foreach (var draft in unselected)
+                {
+                    SelectedGroup.Tasks.Remove(draft);
+                }
+                FinalizeAcceptance();
+            };
+            _pendingCancelAction = FinalizeAcceptance;
+            IsGenerationOverlayOpen = false;
+            IsDeleteConfirmOpen = true;
+            return;
+        }
+
+        FinalizeAcceptance();
+    }
+
+    /// <summary>
+    /// Teostab valitud mustandite heakskiitmise ja valikujaotuse.
+    /// Kutsutakse kas otse või kinnitushüpikaku mõlema nupu tegevusest.
+    /// </summary>
+    private void FinalizeAcceptance()
+    {
+        if (SelectedGroup is null) return;
         foreach (var row in GeneratedTasks.Where(row => row.IsSelected).ToList())
         {
             row.Task.Name = row.Task.Name.Trim();
             row.Task.Description = row.Task.Description.Trim();
-            // Heakskiit muudab mustandi päris ülesandeks; äravalimata
-            // mustandid jäävad nimekirja ja ootavad hilisemat otsust.
+            // Heakskiit muudab mustandi päris ülesandeks.
             row.Task.IsDraft = false;
         }
         RegenerationFeedback = string.Empty;

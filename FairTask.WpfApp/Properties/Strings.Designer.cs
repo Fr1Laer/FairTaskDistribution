@@ -367,6 +367,24 @@ namespace FairTask.WpfApp.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0} ülesannet on valimata jätnud. Kas jätta need nimekirja või kustutada?.
+        /// </summary>
+        public static string UnselectedDraftsQuestion {
+            get {
+                return ResourceManager.GetString("UnselectedDraftsQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to mustand.
+        /// </summary>
+        public static string DraftBadge {
+            get {
+                return ResourceManager.GetString("DraftBadge", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Ülesandeid pole veel genereeritud..
         /// </summary>
         public static string EmptyGeneratedHint {

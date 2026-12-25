@@ -48,6 +48,9 @@ distribution never depends on the AI output.
   assigned to the least-loaded member; existing assignments are preserved when only new
   tasks appear (*selective distribution*).
 - **Draft lifecycle**: generated tasks stay as drafts (not distributed) until confirmed.
+  On *Kinnita* you are asked what to do with unselected drafts (keep or delete); kept
+  drafts appear in the task list with a *mustand* badge and can be confirmed or deleted
+  later from the task details window.
 - **Task editing & deletion** directly from the task details window (double-click a task).
 - **Status tracking**: NotStarted → InProgress → Completed (click the status badge).
 - **Per-member filter** of the task list, assignee display, work-load visibility.
@@ -138,11 +141,18 @@ the settings.
    seconds the review window lists suggested subtasks (name, description, difficulty,
    hours).
 5. **Review**: edit any field inline, delete unwanted rows (✕), or write feedback and
-   press *Regenereeri* to get a different list. Unchecked rows stay as drafts.
-6. **Confirm**: press *Kinnita*. Confirmed tasks become real tasks and are distributed
-   automatically — but only the *new* ones; earlier assignments are untouched.
+   press *Regenereeri* to get a different list (regeneration replaces the whole draft
+   list — including drafts kept earlier).
+6. **Confirm**: press *Kinnita*. If some rows are unchecked, a dialog asks whether to
+   **keep** them in the list or **delete** them. Confirmed tasks become real tasks and
+   are distributed automatically — but only the *new* ones; earlier assignments are
+   untouched. Kept drafts stay in the task list marked with a *mustand* badge; double-
+   click one and press **Kinnita** in the details window to confirm it later (edits are
+   applied first), or delete it there.
 7. **Result**: the task list shows each task with its assignee, status badge, difficulty
-   and hours. Click a status badge to cycle NotStarted → InProgress → Completed.
+   and hours. Click a status badge to cycle NotStarted → InProgress → Completed. If a
+   task has no assignee and leaves *Completed* (e.g. after its assignee was removed from
+   the group), it is distributed again immediately.
 
 ### Example 2 — manual task, no AI
 
@@ -341,8 +351,9 @@ Two modes exist:
   from zero loads (used when membership changes).
 - `DistributeNew` — **selective distribution (variant A)**: only *unassigned* tasks are
   distributed; existing assignments are kept, and current loads are derived from them.
-  Used after confirming generated tasks or saving a new manual task, so ongoing work
-  is never shuffled.
+  Used after confirming generated tasks, saving a new manual task, or cycling an
+  unassigned task back out of *Completed* (e.g. its assignee was removed from the
+  group), so ongoing work is never shuffled and orphans get a new assignee at once.
 
 ```mermaid
 flowchart TD
@@ -401,10 +412,14 @@ sequenceDiagram
     U->>VM: "Regenereeri" (optional, with feedback)
     VM->>API: generateContent (adjusted prompt)
     U->>VM: "Kinnita" (confirm checked rows)
+    alt unselected drafts exist
+        VM-->>U: dialog — keep them or delete them?
+        U->>VM: keep / delete choice
+    end
     VM->>VM: IsDraft = false for confirmed tasks
     VM->>VM: DistributeNew — assign only unassigned tasks
     VM->>DB: SaveAll
-    Note over VM,DB: drafts survive restarts; unconfirmed rows stay in the list
+    Note over VM,DB: kept drafts stay in the list (mustand badge) and can be<br/>confirmed or deleted later from the details window
 ```
 
 ### User interface
@@ -420,7 +435,12 @@ sequenceDiagram
   difficulty (both re-used by the review window and the task details form), masked API
   key input with show/hide toggle.
 - **Task details window** doubles as the manual-task creator: the same form renders in
-  "new task" mode (empty fields, no status/assignee row) or edit mode.
+  "new task" mode (empty fields, no status/assignee row) or edit mode. For an unconfirmed
+  draft the *Salvesta* button becomes **Kinnita**: it applies the field edits, confirms
+  the task (IsDraft = false) and distributes it.
+- **Draft badge**: unconfirmed drafts are marked with a small *mustand* badge next to
+  their title in the task list; their status and assignee stay hidden until the draft
+  is confirmed (a draft is not work in progress yet).
 - **Localization**: all user-facing text lives in `Properties/Strings.resx`
   (Estonian), accessed through the generated `Strings` designer class.
 - **Task status** is cycled by clicking its badge:
@@ -434,4 +454,6 @@ stateDiagram-v2
 ```
 
 Completed tasks are excluded from every distribution mode; unassigning happens only
-when the assigned member is deleted (their completed tasks become unassigned).
+when the assigned member is deleted (their completed tasks become unassigned). Cycling
+such a task back out of *Completed* triggers selective distribution immediately, so it
+gets a new assignee without waiting for a membership change.

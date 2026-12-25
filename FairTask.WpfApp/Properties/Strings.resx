@@ -327,6 +327,12 @@
   <data name="DeleteTaskConfirm" xml:space="preserve">
     <value>Kas olete kindel, et soovite ülesande "{0}" kustutada?</value>
   </data>
+  <data name="UnselectedDraftsQuestion" xml:space="preserve">
+    <value>{0} ülesannet on valimata jätnud. Kas jätta need nimekirja või kustutada?</value>
+  </data>
+  <data name="DraftBadge" xml:space="preserve">
+    <value>mustand</value>
+  </data>
   <data name="EmptyGeneratedHint" xml:space="preserve">
     <value>Ülesandeid pole veel genereeritud.</value>
   </data>
