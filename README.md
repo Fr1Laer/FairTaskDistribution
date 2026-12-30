@@ -1,4 +1,6 @@
-# FairTasks
+<h1 align="center">FairTasks</h1>
+
+<p align="center"><img width="688" height="436" alt="Знімок екрана 2026-12-30 134305" src="https://github.com/user-attachments/assets/f2f83e5a-7764-45d2-b3f0-74b7241b7462" /></p>
 
 **FairTasks** is a Windows desktop application for fair, load-balanced distribution of
 project tasks among team members. A group leader describes one main task; the app can
